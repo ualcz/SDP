@@ -39,8 +39,11 @@ class AdminConsultaController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
         } elseif (! $request->has('status')) {
-            // Primeiro acesso (parâmetro 'status' não existe na URL): filtra por 'Aberto'
-            $query->where('status', 'Aberto');
+            // Primeiro acesso: mostra requerimentos em andamento, sem concluir ou encerrar.
+            $query->where(function ($statusQuery) {
+                $statusQuery->whereNull('status')
+                    ->orWhereNotIn('status', ['Concluído', 'Encerrado']);
+            });
         }
 
         // 5. Filtro por Intervalo de Datas

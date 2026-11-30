@@ -133,3 +133,60 @@ it('renders the sector dashboard with filtered and paginated requests', function
         ->assertSee('Protocolo encerrado')
         ->assertDontSee('Declaração');
 });
+
+it('paginates the sector dashboard and preserves filters', function () {
+    $responsavel = Usuario::create([
+        'nome' => 'Responsável',
+        'email' => 'responsavel-paginacao@example.com',
+        'password' => Hash::make('password'),
+        'role' => 'responsavel',
+    ]);
+
+    $setor = Setor::create([
+        'setor_sigla' => 'CORES',
+        'setor_nome' => 'Coordenação de Registros Escolares',
+        'titulo' => 'Requerimentos da CORES',
+    ]);
+    $responsavel->setoresSobResponsabilidade()->attach($setor->id);
+
+    $aluna = Usuario::create([
+        'nome' => 'Ana Paginada',
+        'email' => 'ana-paginacao@example.com',
+        'password' => Hash::make('password'),
+        'turma_codigo' => '2026.1.INFO',
+        'role' => 'aluno',
+    ]);
+
+    foreach (range(1, 51) as $numero) {
+        Requerimento::create([
+            'usuario_id' => $aluna->id,
+            'setor_id' => $setor->id,
+            'objetoDoRequerimento' => "Requerimento {$numero}",
+            'motivo' => 'Solicitação paginada',
+            'status' => 'Aberto',
+        ]);
+    }
+
+    $primeiraPagina = $this->actingAs($responsavel)
+        ->get(route('setor.responsavel.dashboard', $setor->id) . '?status=Aberto');
+
+    $primeiraPagina->assertOk()
+        ->assertViewHas('requerimentos', function ($requerimentos) {
+            return $requerimentos->count() === 50
+                && $requerimentos->lastPage() === 2
+                && $requerimentos->hasPages();
+        })
+        ->assertSeeText('Página 1 de 2')
+        ->assertSeeText('Próxima');
+
+    $segundaPagina = $this->actingAs($responsavel)
+        ->get(route('setor.responsavel.dashboard', $setor->id) . '?status=Aberto&page=2');
+
+    $segundaPagina->assertOk()
+        ->assertViewHas('requerimentos', function ($requerimentos) {
+            return $requerimentos->count() === 1
+                && $requerimentos->currentPage() === 2;
+        })
+        ->assertSeeText('Página 2 de 2')
+        ->assertSeeText('Anterior');
+});
