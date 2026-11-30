@@ -1,5 +1,8 @@
-<x-modal id="modal-deferir/indeferir" title="Deferir/Indeferir">
+<link rel="stylesheet" href="{{ asset('css/btn-ajuda.css') }}">
 
+
+<x-modal id="modal-deferir/indeferir" title="Deferir/Indeferir">
+    <div style="display: flex; justify-content: flex-end;"><button type="button" class="btn-ajuda" data-modal-target="modal-ajuda">?</button></div>
      <form action="{{ route('setor.requerimentos.atualizarStatus', [$setor->id, $requerimento->id]) }}" method="POST" enctype="multipart/form-data" id="formResultado">
             @csrf
             @method('PATCH')
@@ -71,3 +74,8 @@
 </x-modal>
 
 
+<x-modal id="modal-ajuda" title="Deferir/Indeferir" size='sm'>
+    <p>Aqui você pode dar um parecer ao aluno sobre o resultado da solicitação do requerimento.
+    Para solicitar que ele faça alterações, acesse o local dedicado a isso no botão "Solicitar Alteração" no espaço de ações.
+    </p>
+</x-modal>

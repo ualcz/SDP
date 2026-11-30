@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 <link rel="stylesheet" href="{{ asset('css/show-requerimento.css') }}">
+<link rel="stylesheet" href="{{ asset('css/btn-ajuda.css') }}">
 
 @section('content')
 <div class="detalhes-container">
@@ -204,7 +205,11 @@
         </div>
 
         <div class="card-painel">
-            <h2 class="card-titulo">Ações</h2>
+            <div style="display: flex; justify-content: space-between;" class="card-titulo">
+                <h2 >Ações</h2>
+                <button type="button" class="btn-ajuda" data-modal-target="modal-status-ajuda">?</button>
+            </div>
+
             <div>
                 <nav class="acoes-nav">
                     <ul class="acoes-lista">
@@ -256,6 +261,14 @@
 
 {{-- Modal de atender --}}
 @include('setor.requerimentos.partials.modal-atender')
+
+<x-modal id="modal-status-ajuda" title="Olá, {{ Str::before(auth()->user()?->nome ?? 'usuário', ' ') }}!">
+    <div class="space-y-3 text-gray-600">
+        <p>Atualizamos o fluxo de <strong>status do sistema</strong> para deixar o acompanhamento mais claro.</p>
+        <p>Agora, cada etapa reflete a situação real do requerimento, facilitando a visualização e evitando erros.</p>
+        <p>Ficou com alguma dúvida ou tem sugestões de melhoria? Clique no <strong>botão de suporte no rodapé</strong> ou fale diretamente com a nossa equipe.</p>
+    </div>
+</x-modal>
 
 <script src="{{ asset('js/show-requerimento.js') }}"></script>
 @endsection
