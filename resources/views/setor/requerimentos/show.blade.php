@@ -9,39 +9,106 @@
     <div class="historico">
         <h3>Histórico da Tramitação</h3>
 
-        <ul class="timeline">
-            @forelse($requerimento->historicos as $historico)
-                <li class="timeline-item status-{{ Str::slug($historico->status) }}">
-                    <div class="timeline-badge"></div>
-                    <div class="timeline-panel">
-                        <div class="timeline-heading">
-                            <span class="badge-status">{{ $historico->status }}</span>
-                            <span class="timeline-date">
-                                {{ $historico->created_at->format('d/m/Y \à\s H:i') }}
-                            </span>
-                        </div>
-                        <div class="timeline-body">
-                            <p><strong>Responsável:</strong> {{ $historico->usuario->nome ?? 'Sistema' }}</p>
-                            @if($historico->observacao)
-                                <div class="timeline-observacao">
-                                    <strong>Observação:</strong> {{ $historico->observacao }}
-                                </div>
-                            @endif
-                            @if($historico->nome_documento_solicitado)
-                                <div class="timeline-observacao">
-                                    <strong>Documento Solicitado:</strong> {{ $historico->nome_documento_solicitado }}
-                                </div>
-                            @endif
+        @if (count($requerimento->historicos) > 5)
+            <ul class="timeline">
+                @forelse($requerimento->historicos as $historico)
+                @php
+                    $partes = Str::of(trim($historico->status ?? ''))->explode(' ');
+                @endphp
+                        <li class="timeline-item status-{{ Str::slug($historico->status) }}">
+                            <div class="timeline-badge"></div>
 
-                            {{-- DOCUMENTOS ANEXADOS NESTA TRAMITAÇÃO --}}
-                            @include('requerimentos.partials.historico-documentos', ['documentos' => $historico->documentos])
+                            <details class="timeline-panel">
+                                <summary class="timeline-heading">
+                                    <span class="badge-status">
+                                        {{ $partes->get(1) ?? $partes->get(0) }}
+                                    </span>
+
+                                    <span style="color: rgb(40, 117, 40); font-weight: bold; font-size: 0.72rem; background:#c0ebd1; padding:0.3rem 0.6rem; border-radius: 999px;">
+                                        @if($historico->usuario?->nome == "Administrador do SDP")
+                                            Admin
+                                        @else
+                                            {{ Str::before(trim($historico->usuario?->nome ?? 'Sistema'), ' ') }}
+                                        @endif
+                                    </span>
+
+                                    <span class="timeline-date">
+                                        {{ $historico->created_at->format('d/m/Y - H:i') }}
+                                    </span>
+
+                                    <svg class="timeline-chevron" width="16" height="16"
+                                        fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </summary>
+
+                                <div class="timeline-body">
+                                    <p>
+                                        <strong>Responsável:</strong>
+                                        {{ $historico->usuario->nome ?? 'Sistema' }}
+                                    </p>
+
+                                    @if($historico->observacao)
+                                        <div class="timeline-observacao">
+                                            <strong>Observação:</strong>
+                                            {{ $historico->observacao }}
+                                        </div>
+                                    @endif
+
+                                    @if($historico->nome_documento_solicitado)
+                                        <div class="timeline-observacao">
+                                            <strong>Documento Solicitado:</strong>
+                                            {{ $historico->nome_documento_solicitado }}
+                                        </div>
+                                    @endif
+
+                                    @include('requerimentos.partials.historico-documentos', [
+                                        'documentos' => $historico->documentos
+                                    ])
+                                </div>
+                            </details>
+                        </li>
+                @empty
+                    <p>Nenhum registro no histórico até o momento.</p>
+                @endforelse
+            </ul>
+        @else
+            <ul class="timeline">
+                @forelse($requerimento->historicos as $historico)
+                    <li class="timeline-item status-{{ Str::slug($historico->status) }}">
+                        <div class="timeline-badge"></div>
+                        <div class="timeline-panel">
+                            <div class="timeline-heading">
+                                <span class="badge-status">{{ $historico->status }}</span>
+                                <span class="timeline-date">
+                                    {{ $historico->created_at->format('d/m/Y \à\s H:i') }}
+                                </span>
+                            </div>
+                            <div class="timeline-body">
+                                <p><strong>Responsável:</strong> {{ $historico->usuario->nome ?? 'Sistema' }}</p>
+                                @if($historico->observacao)
+                                    <div class="timeline-observacao">
+                                        <strong>Observação:</strong> {{ $historico->observacao }}
+                                    </div>
+                                @endif
+                                @if($historico->nome_documento_solicitado)
+                                    <div class="timeline-observacao">
+                                        <strong>Documento Solicitado:</strong> {{ $historico->nome_documento_solicitado }}
+                                    </div>
+                                @endif
+
+                                {{-- DOCUMENTOS ANEXADOS NESTA TRAMITAÇÃO --}}
+                                @include('requerimentos.partials.historico-documentos', ['documentos' => $historico->documentos])
+                            </div>
                         </div>
-                    </div>
-                </li>
-            @empty
-                <p>Nenhum registro no histórico até o momento.</p>
-            @endforelse
-        </ul>
+                    </li>
+                @empty
+                    <p>Nenhum registro no histórico até o momento.</p>
+                @endforelse
+            </ul>
+        @endif
     </div>
 
     <div class="protocolo-info">
