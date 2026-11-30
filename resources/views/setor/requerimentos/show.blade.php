@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 <link rel="stylesheet" href="{{ asset('css/show-requerimento.css') }}">
+<link rel="stylesheet" href="{{ asset('css/btn-ajuda.css') }}">
 
 @section('content')
 <div class="detalhes-container">
@@ -44,20 +45,6 @@
     </div>
 
     <div class="protocolo-info">
-        @if(session('sucesso'))
-            <div class="alert-sucesso">
-                {{ session('sucesso') }}
-            </div>
-        @endif
-            <x-loading-overlay
-            form-id="formCorrecao"
-            :mensagens="[
-                'Atualizando status...',
-                'Enviando email para o aluno...',
-                'Atualizando sistema...',
-                'Só mais um instante...'
-            ]"
-        />
 
         <details class="card-painel info-aluno-accordion">
             <summary class="accordion-header">
@@ -155,9 +142,12 @@
                 </div>
                 <div>
                     @php
-                        $statusClass = match($requerimento->status) {
+                        $statusClass = match($requerimento->status_aluno) {
                             'Aberto' => 'badge-Aberto',
                             'Em Análise' => 'badge-analise',
+                            'Pendente' => 'badge-pendente',
+                            'Deferido' => 'badge-deferido',
+                            'Encaminhado' => 'badge-encaminhado',
                             'Concluído' => 'badge-concluido',
                             'Encerrado' => 'badge-encerrado',
                             'Indeferido' => 'badge-indeferido',
@@ -210,133 +200,75 @@
                 </div>
             @endif
 
-            @if($requerimento->setor_retorno_id && (int) $requerimento->setor_retorno_id === (int) $setor->id)
-                {{-- Setor de origem que encaminhou e está aguardando o parecer do outro setor --}}
-                <div class="card-painel" style="margin-top: 1rem; border-left: 4px solid #2563eb;">
-                    <h3 class="card-titulo" style="color: #1e40af;">Requerimento em Análise no Setor {{ $requerimento->setor?->setor_nome }}</h3>
-                    <p style="margin: 0; color: #4b5563; font-size: 0.95rem;">
-                        Este requerimento foi encaminhado para o setor <strong>{{ $requerimento->setor?->setor_nome }} ({{ $requerimento->setor?->setor_sigla }})</strong> e está aguardando manifestação/resposta.
-                    </p>
-                </div>
-            @elseif($requerimento->setor_retorno_id)
-                {{-- Setor de destino que recebeu e precisa responder/devolver --}}
-                <div class="card-painel" style="margin-top: 1rem;">
-                    <h3 class="card-titulo">Responder ao setor {{ $requerimento->setorRetorno?->setor_nome }}</h3>
-                    <p>Registre a resposta e devolva o requerimento ao setor que o encaminhou.</p>
-                    <form action="{{ route('setor.requerimentos.responderEncaminhamento', [$setor->id, $requerimento->id]) }}" method="POST" enctype="multipart/form-data" onsubmit="const btn = this.querySelector('button[type=submit]'); btn.disabled = true; btn.innerText = 'Enviando resposta...';">
-                        @csrf
-                        <label for="resposta_encaminhamento" class="info-label">Resposta</label>
-                        <textarea name="observacao" id="resposta_encaminhamento" class="form-control" rows="4" required>{{ old('observacao') }}</textarea>
-                        <div style="margin-top: 12px;">
-                            <label for="arquivos_resposta" class="info-label">Anexar documentos (opcional)</label>
-                            <input type="file" name="arquivos[]" id="arquivos_resposta" class="form-control file-input" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
-                        </div>
-                        <button type="submit" class="btn-atualizar" style="margin-top: 12px;">Enviar resposta e devolver</button>
-                    </form>
-                </div>
-            @else
-                {{-- Requerimento normal no setor: pode encaminhar para outro setor --}}
-                <div class="card-painel" style="margin-top: 1rem;">
-                    <h3 class="card-titulo">Encaminhar para outro setor</h3>
-                    <form action="{{ route('setor.requerimentos.encaminhar', [$setor->id, $requerimento->id]) }}" method="POST" enctype="multipart/form-data" onsubmit="const btn = this.querySelector('button[type=submit]'); btn.disabled = true; btn.innerText = 'Encaminhando...';">
-                        @csrf
-                        <label for="setor_destino_id" class="info-label">Setor de destino</label>
-                        <select name="setor_destino_id" id="setor_destino_id" class="select-status" required>
-                            <option value="">Selecione um setor</option>
-                            @foreach($setoresDestino as $setorDestino)
-                                <option value="{{ $setorDestino->id }}" {{ old('setor_destino_id') == $setorDestino->id ? 'selected' : '' }}>{{ $setorDestino->setor_nome }} ({{ $setorDestino->setor_sigla }})</option>
-                            @endforeach
-                        </select>
-                        <label for="observacao_encaminhamento" class="info-label" style="margin-top: 12px;">Orientação para o setor</label>
-                        <textarea name="observacao" id="observacao_encaminhamento" class="form-control" rows="4" required>{{ old('observacao') }}</textarea>
-                        <div style="margin-top: 12px;">
-                            <label for="arquivos_encaminhamento" class="info-label">Anexar documentos (opcional)</label>
-                            <input type="file" name="arquivos[]" id="arquivos_encaminhamento" class="form-control file-input" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
-                        </div>
-                        <button type="submit" class="btn-atualizar" style="margin-top: 12px;">Encaminhar requerimento</button>
-                    </form>
-                </div>
-            @endif
 
-            @if(!$requerimento->setor_retorno_id || (int) $requerimento->setor_id === (int) $setor->id)
-            {{-- FORMULÁRIO PARA ATUALIZAR STATUS --}}
-            <div class="card-painel" style="margin-top: 1rem;">
-                <h3 class="card-titulo">Atualizar Status</h3>
-                <p>Atualize o status do requerimento conforme necessário.</p>
-                <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 1.25rem 0 1rem 0;">
-                <form action="{{ route('setor.requerimentos.atualizarStatus', [$setor->id, $requerimento->id]) }}" method="POST" enctype="multipart/form-data" id="formCorrecao">
-                    @csrf
-                    @method('PATCH')
 
-                    <label for="status" class="info-label">Atualizar Status do Requerimento</label>
-                    <div class="form-status">
-                        <select name="status" id="status" class="select-status" required onchange="toggleMensagemIndeferido()">
-                            <option value="Em Análise" {{ $requerimento->status == 'Em Análise' ? 'selected' : '' }}>Em Análise</option>
-                            <option value="Indeferido" {{ $requerimento->status == 'Indeferido' ? 'selected' : '' }}>Indeferido (Devolver ao aluno)</option>
-                            <option value="Concluído" {{ $requerimento->status == 'Concluído' ? 'selected' : '' }}>Concluído</option>
-                            <option value="Encerrado" {{ $requerimento->status == 'Encerrado' ? 'selected' : '' }}>Encerrado</option>
-                        </select>
-
-                        <button type="submit" class="btn-atualizar">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/>
-                            </svg>
-                            Atualizar Status
-                        </button>
-                    </div>
-
-                    {{-- Campo para anexar documentos do setor/servidor --}}
-                    <div style="margin-top: 15px;">
-                        <label for="arquivos_servidor" class="info-label">Anexar Documento / Parecer / Despacho (opcional):</label>
-                        <input type="file" name="arquivos[]" id="arquivos_servidor" class="form-control file-input" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
-                        <small style="color: #6b7280; font-size: 0.78rem; display: block; margin-top: 4px;">Você pode anexar um ou mais documentos (PDF, imagens, documentos Word) para ficarem registrados no histórico desta tramitação.</small>
-                    </div>
-
-                    <div id="campo-mensagem" style="display: {{ $requerimento->status == 'Indeferido' ? 'block' : 'none' }}; margin-top: 15px;">
-                        <label for="observacao" class="info-label">Instrução de correção / Motivo do Indeferimento:</label>
-                        <textarea
-                            name="observacao"
-                            id="observacao"
-                            class="form-control"
-                            rows="3"
-                            placeholder="Descreva o motivo ou o que o aluno precisa corrigir..."
-                            {{ $requerimento->status == 'Indeferido' ? 'required' : '' }}
-                        >{{ old('observacao') }}</textarea>
-                        {{-- Seleção para Solicitar Novo Documento --}}
-                        <div style="margin-bottom: 12px; margin-top:10px;">
-                            <label for="solicita_novo_documento" class="info-label">Deseja solicitar o envio de um documento ao aluno?</label>
-                            <select name="solicita_novo_documento" id="solicita_novo_documento" class="select-status" style="width: 100%;" onchange="toggleCampoNomeDocumento()">
-                                <option value="0" {{ old('solicita_novo_documento') == '0' ? 'selected' : '' }}>Não</option>
-                                <option value="1" {{ old('solicita_novo_documento') == '1' ? 'selected' : '' }}>Sim, solicitar documento</option>
-                            </select>
-                        </div>
-
-                        <div id="box-nome-documento" style="display: {{ old('solicita_novo_documento') == '1' ? 'block' : 'none' }};">
-                            <label for="nome_documento_solicitado" class="info-label">Nome/Tipo do documento solicitado:</label>
-                            <input
-                                type="text"
-                                name="nome_documento_solicitado"
-                                id="nome_documento_solicitado"
-                                class="select-status"
-                                placeholder="Ex: Atestado Médico, Comprovante de Residência..."
-                                value="{{ old('nome_documento_solicitado') }}"
-                                style="width: 100%; border-radius: 6px; border: 1px solid #d1d5db; padding: 8px;"
-                            >
-                        </div>
-                    </div>
-                </form>
-            </div>
-            @endif
         </div>
 
-        {{-- DADOS DO ALUNO --}}
+        <div class="card-painel">
+            <div style="display: flex; justify-content: space-between;" class="card-titulo">
+                <h2 >Ações</h2>
+                <button type="button" class="btn-ajuda" data-modal-target="modal-status-ajuda">?</button>
+            </div>
 
-
-        {{-- ENDEREÇO DO ALUNO --}}
-
+            <div>
+                <nav class="acoes-nav">
+                    <ul class="acoes-lista">
+                        <li>
+                            <button class='acoes-btn' type="button" data-modal-target="modal-deferir/indeferir" {{ $requerimento->status == "Em Análise" ? '' : 'disabled' }}>
+                                    Deferir/Indeferir
+                            </button>
+                        </li>
+                        <li>
+                            <button class='acoes-btn' type="button" data-modal-target="modal-pendencia" {{ $requerimento->status == "Em Análise" ? '' : 'disabled' }}>
+                                        Solicitar Alteração
+                            </button>
+                        </li>
+                        <li>
+                            <button class='acoes-btn' type="button" data-modal-target="modal-encaminhar" {{ $requerimento->status == "Em Análise" ? '' : 'disabled' }}>
+                                        Encaminhar
+                            </button>
+                        </li>
+                        <li>
+                            <button class='acoes-btn' type="button" data-modal-target="modal-concluir" {{ ($requerimento->status == "Deferido" || $requerimento->status == "Indeferido") ? '' : 'disabled' }}>
+                                        Concluir
+                            </button>
+                        </li>
+                        <li>
+                            <button class='acoes-btn' type="button" data-modal-target="modal-atender" {{ ($requerimento->status == "Aberto" || $requerimento->status == "Encaminhado") ? '' : 'disabled' }}>
+                                        Atender
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
 
     </div>
 </div>
+
+{{-- Modal de Deferimento-conclusão --}}
+@include('setor.requerimentos.partials.modal-deferido')
+
+{{-- Modal de Pendencia --}}
+@include('setor.requerimentos.partials.modal-pendencia')
+
+
+{{-- Modal de encaminhamento --}}
+@include('setor.requerimentos.partials.modal-encaminhar')
+
+{{-- Modal de encaminhamento --}}
+@include('setor.requerimentos.partials.modal-concluir')
+
+{{-- Modal de atender --}}
+@include('setor.requerimentos.partials.modal-atender')
+
+<x-modal id="modal-status-ajuda" title="Olá, {{ Str::before(auth()->user()?->nome ?? 'usuário', ' ') }}!">
+    <div class="space-y-3 text-gray-600">
+        <p>Atualizamos o fluxo de <strong>status do sistema</strong> para deixar o acompanhamento mais claro.</p>
+        <p>Agora, cada etapa reflete a situação real do requerimento, facilitando a visualização e evitando erros.</p>
+        <p>Ficou com alguma dúvida ou tem sugestões de melhoria? Clique no <strong>botão de suporte no rodapé</strong> ou fale diretamente com a nossa equipe.</p>
+    </div>
+</x-modal>
 
 <script src="{{ asset('js/show-requerimento.js') }}"></script>
 @endsection

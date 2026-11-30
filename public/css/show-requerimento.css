@@ -315,25 +315,45 @@
     flex-shrink: 0;
 }
 
-.badge-Aberto {
-    background: #fef3c7;
-    color: #b45309;
+.badge-aberto {
+    background: #e0f2fe;
+    color: #0369a1;
 }
+
+/* Em andamento (Roxo - mantido do seu original) */
 .badge-analise {
     background: #ede9fe;
     color: #6d28d9;
 }
-.badge-concluido {
+
+/* Aguardando ação/reenvio do aluno (Âmbar - reaproveitado do seu antigo "Aberto") */
+.badge-pendente {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+/* Movimentado para outro setor (Ciano/Teal) */
+.badge-encaminhado {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+/* Aprovado (Verde - mantido do seu antigo "concluído") */
+.badge-deferido {
     background: #d1fae5;
     color: #047857;
 }
-.badge-encerrado {
+
+/* Negado (Vermelho com contraste mais confortável) */
+.badge-indeferido {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* Finalizado/Arquivado (Cinza neutro - mantido do seu "encerrado") */
+.badge-concluido {
     background: #e2e8f0;
     color: #334155;
-}
-.badge-indeferido {
-    background: #faddd1;
-    color: #f8350e;
 }
 .badge-despacho {
     background: #e0f2fe;
@@ -416,6 +436,136 @@
         align-items: flex-start;
     }
 }
+
+/* =========================================================
+   Ações do setor
+   ========================================================= */
+
+.acoes-lista {
+    display: flex;
+    align-items: stretch;
+    gap: 1rem;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem 0;
+}
+
+.acoes-lista > li {
+    display: flex;
+    flex: 1 1 50px;
+}
+
+.acoes-btn {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 8px 20px;
+    background: #F0FDF4;
+    border: 1px solid #1A9F75;
+    border-radius: 7px;
+    color: #1A9F75;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s;
+}
+
+.acoes-btn:hover {
+    background: #b6ffcc;
+    color: #0d5f45;
+    transform: scale(1.03);
+}
+
+.acoes-btn:disabled {
+    background-color: #cccccc;
+    border-color: #9f9f9f;
+    color: #666666;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.custom-select-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.custom-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    width: 100%;
+    padding: 12px 40px 12px 14px;
+    font-size: 14px;
+    color: #374151;
+    background-color: #f9fafb;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px;
+}
+
+.custom-select:hover {
+    background-color: #f3f4f6;
+    border-color: #9ca3af;
+}
+
+.custom-select:focus {
+    outline: none;
+    border-color: #6b7280;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(209, 213, 219, 0.4);
+}
+
+.custom-select.obrigatorio {
+    background-color: #F9EBEB;
+}
+
+@supports (appearance: base-select) {
+    .custom-select,
+    .custom-select::picker(select) {
+        appearance: base-select;
+    }
+
+    .custom-select::picker-icon {
+        display: none;
+    }
+
+    .custom-select::picker(select) {
+        background-color: #ffffff;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 4px;
+        margin-top: 4px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+}
+
+.custom-select option {
+    background-color: #ffffff;
+    color: #374151;
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.custom-select option:hover {
+    background-color: #f3f4f6;
+}
+
+.custom-select option:checked {
+    background-color: #e5e7eb;
+    font-weight: bold;
+}
+
 
 /* =========================================================
    FORMULÁRIOS E INPUTS
@@ -653,12 +803,13 @@
 }
 
 /* Estados da Timeline */
-.status-Aberto .timeline-badge {
-    border-color: #f59e0b;
+
+.status-aberto .timeline-badge {
+    border-color: #0ea5e9;
 }
-.status-Aberto .badge-status {
-    background: #fef3c7;
-    color: #92400e;
+.status-aberto .badge-status {
+    background: #e0f2fe;
+    color: #0369a1;
 }
 
 .status-em-analise .timeline-badge {
@@ -669,8 +820,35 @@
     color: #6d28d9;
 }
 
+.status-pendente .timeline-badge {
+    border-color: #f59e0b;
+}
+.status-pendente .badge-status {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.status-encaminhado .timeline-badge {
+    border-color: #14b8a6;
+}
+.status-encaminhado .badge-status {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+.status-deferido .timeline-badge {
+    border-color: #10b981;
+    background: #10b981;
+
+}
+.status-deferido .badge-status {
+    background: #d1fae5;
+    color: #047857;
+}
+
 .status-indeferido .timeline-badge {
     border-color: #ef4444;
+    background: #ef4444;
 }
 .status-indeferido .badge-status {
     background: #fee2e2;
@@ -678,12 +856,12 @@
 }
 
 .status-concluido .timeline-badge {
-    border-color: #10b981;
-    background: #10b981;
+    border-color: #64748b;
+    background: #64748b;
 }
 .status-concluido .badge-status {
-    background: #d1fae5;
-    color: #047857;
+    background: #e2e8f0;
+    color: #334155;
 }
 
 .status-despacho .timeline-badge {

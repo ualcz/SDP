@@ -1,0 +1,23 @@
+.btn-ajuda {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0; /* Remove o padding padrão do navegador */
+    border-radius: 50%; /* Transforma o quadrado em círculo perfeito */
+    background-color: #F0FDF4;
+    border: 1px solid #1A9F75;
+    color: #1A9F75;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1; /* Evita que a interrogação fique deslocada verticalmente */
+    cursor: pointer;
+    flex-shrink: 0; /* Impede que o círculo seja amassado dentro de um Flexbox */
+    transition: background-color 0.2s, transform 0.15s ease;
+}
+
+.btn-ajuda:hover {
+    background-color: #DCFCE7;
+    transform: scale(1.08);
+}

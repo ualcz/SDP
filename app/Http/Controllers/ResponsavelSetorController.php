@@ -29,7 +29,7 @@ class ResponsavelSetorController extends Controller
         $filters = $request->validate([
             'aluno'       => ['nullable', 'string', 'max:255'],
             'turma'       => ['nullable', 'string', 'max:255'],
-            'status'      => ['nullable', 'in:Aberto,Em Análise,Despacho,Indeferido,Concluído,Encerrado'],
+            'status'      => ['nullable', 'in:Aberto,Em Análise,Despacho,Deferido,Indeferido,Pendente,Concluído,Encerrado'],
             'data_inicio' => ['nullable', 'date'],
             'data_fim'    => ['nullable', 'date', 'after_or_equal:data_inicio'],
         ]);
@@ -85,7 +85,9 @@ class ResponsavelSetorController extends Controller
             'todos'      => null,
             'Aberto'     => 'Aberto',
             'analise'    => 'Em Análise',
+            'deferido' => 'Deferido',
             'indeferido' => 'Indeferido',
+            'pendente' => 'Pendente',
             'concluido'  => 'Concluído',
             'encerrado'  => 'Encerrado',
         ];
@@ -159,7 +161,7 @@ class ResponsavelSetorController extends Controller
         }
 
         $validated = $request->validate([
-            'status'     => 'required|in:Em Análise,Indeferido,Concluído,Encerrado',
+            'status'     => 'required|in:Em Análise,Deferido,Indeferido,Pendente,Concluído,Encerrado',
             'observacao' => 'required_if:status,Indeferido|nullable|string',
             'solicita_novo_documento' => 'nullable|boolean',
             'nome_documento_solicitado' => 'required_if:solicita_novo_documento,1|nullable|string',
@@ -167,7 +169,7 @@ class ResponsavelSetorController extends Controller
             'arquivos.*' => 'nullable|file|max:51200',
         ]);
 
-        $solicitaNovoDocumento = $validated['status'] === 'Indeferido'
+        $solicitaNovoDocumento = $validated['status'] === 'Pendente'
             || $request->boolean('solicita_novo_documento');
         $request->merge([
             'solicita_novo_documento' => $solicitaNovoDocumento,
@@ -227,7 +229,7 @@ class ResponsavelSetorController extends Controller
     {
         $this->autorizarSetor($setor);
 
-        // Se já foi encaminhado, redireciona graciosamente em vez de lançar 404
+        // Se já foi encaminhado, redireciona graciosamente em vez de lançar 404 kkkkkkkkkk
         if ((int) $requerimento->setor_id !== (int) $setor->id || $requerimento->setor_retorno_id) {
             return redirect()
                 ->route('setor.responsavel.dashboard', $setor->id)
@@ -259,7 +261,7 @@ class ResponsavelSetorController extends Controller
             $atual->update([
                 'setor_id' => $destino->id,
                 'setor_retorno_id' => $setor->id,
-                'status' => 'Em Análise',
+                'status' => 'Encaminhado',
             ]);
 
             return HistoricoRequerimento::create([
