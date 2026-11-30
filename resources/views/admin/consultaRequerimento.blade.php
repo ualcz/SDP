@@ -6,12 +6,7 @@
 @section('content')
 <link rel="stylesheet" href="https://cloudflare.com">
 <link rel="stylesheet" href="{{ asset('css/consultaRequerimento.css') }}?v={{ filemtime(public_path('css/consultaRequerimento.css')) }}">
-<!-- <div class="btn-requerimentoResponsavel">
-    <a href="#"
-    class="btn-requerimentoPais">
-        <h3>+ Adicionar requerimento dos pais</h3>
-    </a>
-</div> -->
+
 <button
     onclick="abrirModalResponsavel()"
    class="btn-adicionar-responsavel">
@@ -155,6 +150,7 @@
         </div>
     @endif
 </section>
+
  <!-- Modal de requerimento dos pais -->
 <div
     id="modalRequerimentoResponsavel"
@@ -251,21 +247,40 @@
                         Dados do estudante
                     </h3>
 
-                    <label class="mb-1 block text-sm font-medium text-gray-700">
-                        Buscar estudante (SUAP)
-                    </label>
-
-                    <input
-                        type="search"
-                        id="buscaEstudante"
-                        placeholder="Digite o nome ou matrícula..."
-                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
-                    >
-
-                    <div id="resultadoEstudantes" class="mt-2"></div>
-
-                    <input type="hidden" name="matricula_estudante">
-                    <input type="hidden" name="nome_estudante">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-gray-700">
+                                Nome completo
+                            </label>
+                            <input
+                                type="text"
+                                name="nome_estudante"
+                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                                required
+                            >
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-gray-700">
+                                Turma
+                            </label>
+                            <input
+                                type="text"
+                                name="turma_estudante"
+                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                                required
+                            >
+                        </div>                    
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-gray-700">
+                                E-mail
+                            </label>
+                            <input
+                                type="text"
+                                name="email_estudante"
+                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                            >
+                        </div>                    
+                    </div>
                 </div>
 
                 <!-- Requerimento -->
@@ -288,6 +303,38 @@
 
                     <div class="mb-4">
                         <label class="mb-1 block text-sm font-medium text-gray-700">
+                            Setor de destino
+                        </label>
+                        <select
+                            name="setor_destino"
+                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                            required
+                        >
+                            <option value="">Selecione</option>
+                            @foreach ($setores as $setor)
+                                <option value="{{ $setor->id }}">{{ $setor->setor_sigla }}</option>
+                            @endforeach
+                        </select>
+                    </div>  
+
+                    <div class="mb-4">
+                        <label class="mb-1 block text-sm font-medium text-gray-700">
+                            Objeto do requerimento
+                        </label>
+                        <select
+                            name="setor_destino"
+                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                            required
+                        >
+                            <option value="">Selecione</option>
+                            @foreach ($requerimentos as $requerimento)
+                                <option value="{{ $requerimento->id }}">{{ $requerimento->objetoDoRequerimento }}</option>
+                            @endforeach
+                        </select>
+                    </div>  
+
+                    <div class="mb-4">
+                        <label class="mb-1 block text-sm font-medium text-gray-700">
                             Observação
                         </label>
                         <textarea
@@ -301,6 +348,25 @@
                     <div>
                         <label class="mb-1 block text-sm font-medium text-gray-700">
                             E-mail do requerimento enviado pelo responsável (em formato PDF)                      </label>
+                        <input
+                            type="file"
+                            name="arquivo"
+                            accept=".pdf,application/pdf"
+                            class="block w-full rounded-lg border border-gray-300 p-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-green-50 file:px-3 file:py-2 file:font-medium file:text-green-700 hover:file:bg-green-100"
+                            required
+                        >
+                        <p class="mt-1 text-xs text-gray-500">
+                            Somente arquivos PDF.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                        <h3 class="mb-3 text-sm font-semibold text-green-700">
+                            Adicionar anexos
+                        </h3>
+
+                        <div>
                         <input
                             type="file"
                             name="arquivo"
