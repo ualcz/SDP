@@ -117,7 +117,7 @@
                                 {{ $requerimento->created_at?->format('d/m/Y H:i') }}
                             </td>
                             <td>{{ $requerimento->usuario?->nome ?? 'Usuário removido' }}</td>
-                            <td>{{ $requerimento->usuario?->turma_codigo ?? '-' }}</td>
+                            <td>{{ $requerimento->usuario?->turma_codigo ?? '_____._.__.__' }}</td>
                             <td>{{ $requerimento->objetoDoRequerimento }}</td>
                             <td style="text-align: center;">
                                 <span class="badge badge-setor" title="{{ $requerimento->setor_nome }}">
