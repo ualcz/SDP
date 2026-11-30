@@ -36,7 +36,7 @@
                 </div>
             </div>
             <div class="footer-links">
-                <a href="{{ route('report') }}" class="footer-link ">Reportar Erro</a>
+                <a href="{{ route('report') }}" class="footer-link ">Suporte</a>
             </div>
 
         </div>
