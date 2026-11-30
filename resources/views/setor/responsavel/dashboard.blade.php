@@ -107,9 +107,30 @@
             </table>
         </div>
 
-        <div style="margin-top: 1rem;">
-            {{ $requerimentos->links() }}
-        </div>
+        @if($requerimentos->hasPages())
+            <nav aria-label="Paginação dos requerimentos do setor" style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-top:1rem;">
+                <span style="color:#64748b; font-size:0.875rem;">
+                    Exibindo {{ $requerimentos->firstItem() }}–{{ $requerimentos->lastItem() }} de {{ $requerimentos->total() }} requerimentos
+                </span>
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                    @if($requerimentos->onFirstPage())
+                        <span aria-disabled="true" style="padding:0.5rem 0.75rem; color:#94a3b8; border:1px solid #cbd5e1; border-radius:0.375rem;">Anterior</span>
+                    @else
+                        <a href="{{ $requerimentos->previousPageUrl() }}" rel="prev" style="padding:0.5rem 0.75rem; color:#1d4ed8; border:1px solid #93c5fd; border-radius:0.375rem; text-decoration:none;">Anterior</a>
+                    @endif
+
+                    <span aria-current="page" style="padding:0.5rem 0.75rem; color:#334155; font-size:0.875rem;">
+                        Página {{ $requerimentos->currentPage() }} de {{ $requerimentos->lastPage() }}
+                    </span>
+
+                    @if($requerimentos->hasMorePages())
+                        <a href="{{ $requerimentos->nextPageUrl() }}" rel="next" style="padding:0.5rem 0.75rem; color:#1d4ed8; border:1px solid #93c5fd; border-radius:0.375rem; text-decoration:none;">Próxima</a>
+                    @else
+                        <span aria-disabled="true" style="padding:0.5rem 0.75rem; color:#94a3b8; border:1px solid #cbd5e1; border-radius:0.375rem;">Próxima</span>
+                    @endif
+                </div>
+            </nav>
+        @endif
     @endif
 </section>
 @endsection

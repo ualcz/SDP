@@ -122,3 +122,61 @@ it('hides completed requests by default and includes them when filtered', functi
         ->assertDontSee('Declaração')
         ->assertDontSee('Histórico escolar');
 });
+
+it('paginates consultation results and preserves the status filter', function () {
+    $admin = Usuario::create([
+        'nome' => 'Administrador',
+        'email' => 'admin-paginacao@example.com',
+        'password' => Hash::make('password'),
+        'role' => 'admin',
+    ]);
+
+    $setor = Setor::create([
+        'setor_sigla' => 'CORES',
+        'setor_nome' => 'Coordenação de Registros Escolares',
+        'titulo' => 'Requerimentos da CORES',
+    ]);
+
+    $aluno = Usuario::create([
+        'nome' => 'Aluno Paginado',
+        'email' => 'aluno-paginacao@example.com',
+        'password' => Hash::make('password'),
+        'role' => 'aluno',
+    ]);
+
+    foreach (range(1, 51) as $numero) {
+        DB::table('requerimentos')->insert([
+            'usuario_id' => $aluno->id,
+            'setor_id' => $setor->id,
+            'objetoDoRequerimento' => "Requerimento {$numero}",
+            'status' => 'Aberto',
+            'created_at' => now()->subMinutes($numero),
+            'updated_at' => now()->subMinutes($numero),
+        ]);
+    }
+
+    $primeiraPagina = $this->actingAs($admin)
+        ->get(route('admin.consultar-requerimentos', ['status' => 'Aberto']));
+
+    $primeiraPagina->assertOk()
+        ->assertViewHas('requerimentos', function ($requerimentos) {
+            return $requerimentos->count() === 50
+                && $requerimentos->lastPage() === 2
+                && $requerimentos->hasPages();
+        })
+        ->assertSee('Requerimento 1')
+        ->assertSeeText('Página 1 de 2')
+        ->assertSeeText('Próxima');
+
+    $segundaPagina = $this->actingAs($admin)
+        ->get(route('admin.consultar-requerimentos', ['status' => 'Aberto', 'page' => 2]));
+
+    $segundaPagina->assertOk()
+        ->assertViewHas('requerimentos', function ($requerimentos) {
+            return $requerimentos->count() === 1
+                && $requerimentos->currentPage() === 2;
+        })
+        ->assertSee('Requerimento 51')
+        ->assertSeeText('Página 2 de 2')
+        ->assertSeeText('Anterior');
+});
