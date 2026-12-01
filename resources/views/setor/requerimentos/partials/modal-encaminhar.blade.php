@@ -55,14 +55,12 @@
                     Anexar documentos (opcional)
                 </label>
 
-                <input
-                    type="file"
+                <x-file-input
                     name="arquivos[]"
                     id="arquivos_encaminhamento"
-                    class="form-control file-input"
                     multiple
                     accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
-                >
+                />
             </div>
         </form>
     </div>
