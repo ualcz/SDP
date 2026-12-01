@@ -58,6 +58,8 @@
                 <x-file-input
                     name="arquivos[]"
                     id="arquivos_encaminhamento"
+                    label=""
+                    help-text="Selecione um ou mais arquivos para enviar."
                     multiple
                     accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
                 />
