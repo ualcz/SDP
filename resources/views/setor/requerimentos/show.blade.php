@@ -301,7 +301,7 @@
                             </button>
                         </li>
                         <li>
-                            <button class='acoes-btn' type="button" data-modal-target="modal-atender" {{ ($requerimento->status == "Aberto" || $requerimento->status == "Encaminhado") ? '' : 'disabled' }}>
+                            <button class='acoes-btn' type="button" data-modal-target="modal-atender" {{ ($requerimento->status == "Aberto" || $requerimento->status == "Encaminhado" || $requerimento->status == "Despacho") ? '' : 'disabled' }}>
                                         Atender
                             </button>
                         </li>
