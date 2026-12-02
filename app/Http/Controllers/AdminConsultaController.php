@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Requerimento;
+use App\Models\RequerimentosPais;
+use App\Models\AssuntoRequerimento;
 use App\Models\Setor;
 use Illuminate\Http\Request;
 
@@ -55,14 +57,54 @@ class AdminConsultaController extends Controller
                 $query->whereDate('created_at', '<=', $request->input('data_fim'));
             }
         }
+         $requerimentos = $query->latest()->get();
+
+        // Requerimentos enviados pelos pais
+    $requerimentosPais = RequerimentosPais::query();
+
+
+    if ($request->filled('data_fim')) {
+        $requerimentosPais->whereDate('created_at', '<=', $request->input('data_fim'));
+    }
+
+    $requerimentosPais = $requerimentosPais->latest()->get();
+
+    // Identifica a origem de cada registro
+    $requerimentos->each(function ($item) {
+        $item->origem = 'aluno';
+    });
+
+    $requerimentosPais->each(function ($item) {
+        $item->origem = 'pais';
+    });
+
+    // Junta os resultados
+    $todosRequerimentos = $requerimentos
+        ->concat($requerimentosPais)
+        ->sortByDesc('created_at')
+        ->values();
 
         // Paginando para evitar lentidão e mantendo os parâmetros de busca na URL
-        $requerimentos = $query->latest()->paginate(50)->appends($request->query());
+        // Paginação conjunta
+$pagina = $request->input('page', 1);
+$porPagina = 50;
+
+$total = $todosRequerimentos->count();
+
+$todosRequerimentos = new \Illuminate\Pagination\LengthAwarePaginator(
+    $todosRequerimentos->forPage($pagina, $porPagina),
+    $total,
+    $porPagina,
+    $pagina,
+    ['path' => $request->url(), 'query' => $request->query()]
+);
         $setores = Setor::where('ativo', true)->orderBy('setor_sigla')->get();
+        $assuntos = AssuntoRequerimento::orderBy('descricao')->get();
 
         return view('admin.consultaRequerimento', [
-            'requerimentos' => $requerimentos,
+            'requerimentos' => $todosRequerimentos,
             'setores'       => $setores,
+            'assuntos'      => $assuntos,
         ]);
     }
 }

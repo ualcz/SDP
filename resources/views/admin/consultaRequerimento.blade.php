@@ -121,17 +121,17 @@
                             <td style="color: #64748b; font-size: 0.8125rem;">
                                 {{ $requerimento->created_at?->format('d/m/Y H:i') }}
                             </td>
-                            <td>{{ $requerimento->usuario?->nome ?? 'Usuário removido' }}</td>
-                            <td>{{ $requerimento->usuario?->turma_codigo ?? 'Usuário removido' }}</td>
-                            <td>{{ $requerimento->objetoDoRequerimento }}</td>
+                            <td>{{ $requerimento->usuario?->nome ?? $requerimento->nome_aluno ?? 'Usuário removido' }}</td>
+                            <td>{{ $requerimento->usuario?->turma_codigo ?? $requerimento->turma_aluno ?? 'Usuário removido' }}</td>
+                            <td>{{ $requerimento->objetoDoRequerimento ?? $requerimento->objeto_requerimento }}</td>
                             <td style="text-align: center;">
                                 <span class="badge badge-setor" title="{{ $requerimento->setor_nome }}">
-                                    {{ $requerimento->setor?->setor_sigla ?? $requerimento->setor_sigla }}
+                                    {{ $requerimento->setor?->setor_sigla ?? $requerimento->setor_sigla ?? $requerimento->setor_destino}}
                                 </span>
                             </td>
-                            <td class="req-col-objeto {{ $requerimento->status ?? "Aberto" }}" style="text-align: center;">
+                            <td class="req-col-objeto {{ $requerimento->status ?? 'Aberto' }}" style="text-align: center;">
                                 <span>
-                                    {{ $requerimento->status ?? '-'}}
+                                    {{ $requerimento->status ?? "Aberto" ??'-'}}
                                 </span>
                             </td>
                             <td style="text-align: center; width: 120px;">
@@ -177,7 +177,7 @@
         <!-- Corpo -->
         <div class="max-h-[75vh] overflow-y-auto p-6">
 
-            <form action="#" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('admin.requerimentosPais.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
                 <!-- Dados do responsável -->
@@ -204,7 +204,7 @@
                                 Vínculo com o estudante
                             </label>
                             <select
-                                name="vinculo_responsavel"
+                                name="vinculo"
                                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
                                 required
                             >
@@ -254,7 +254,7 @@
                             </label>
                             <input
                                 type="text"
-                                name="nome_estudante"
+                                name="nome_aluno"
                                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                                 required
                             >
@@ -265,7 +265,7 @@
                             </label>
                             <input
                                 type="text"
-                                name="turma_estudante"
+                                name="turma_aluno"
                                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                                 required
                             >
@@ -276,7 +276,7 @@
                             </label>
                             <input
                                 type="text"
-                                name="email_estudante"
+                                name="email_aluno"
                                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                             >
                         </div>                    
@@ -295,7 +295,7 @@
                         </label>
                         <input
                             type="date"
-                            name="data_recebimento_email"
+                            name="data_recebimento"
                             class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
                             required
                         >
@@ -312,7 +312,7 @@
                         >
                             <option value="">Selecione</option>
                             @foreach ($setores as $setor)
-                                <option value="{{ $setor->id }}">{{ $setor->setor_sigla }}</option>
+                                <option value="{{ $setor->setor_sigla }}">{{ $setor->setor_sigla }}</option>
                             @endforeach
                         </select>
                     </div>  
@@ -322,13 +322,13 @@
                             Objeto do requerimento
                         </label>
                         <select
-                            name="setor_destino"
+                            name="objeto_requerimento"
                             class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
                             required
                         >
                             <option value="">Selecione</option>
-                            @foreach ($requerimentos as $requerimento)
-                                <option value="{{ $requerimento->id }}">{{ $requerimento->objetoDoRequerimento }}</option>
+                            @foreach ($assuntos as $assunto)
+                                <option value="{{ $assunto->id }}">{{ $assunto->descricao }}</option>
                             @endforeach
                         </select>
                     </div>  
@@ -350,7 +350,7 @@
                             E-mail do requerimento enviado pelo responsável (em formato PDF)                      </label>
                         <input
                             type="file"
-                            name="arquivo"
+                            name="email_pdf"
                             accept=".pdf,application/pdf"
                             class="block w-full rounded-lg border border-gray-300 p-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-green-50 file:px-3 file:py-2 file:font-medium file:text-green-700 hover:file:bg-green-100"
                             required
@@ -369,13 +369,13 @@
                         <div>
                         <input
                             type="file"
-                            name="arquivo"
+                            name="anexo_pdf"
                             accept=".pdf,application/pdf"
                             class="block w-full rounded-lg border border-gray-300 p-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-green-50 file:px-3 file:py-2 file:font-medium file:text-green-700 hover:file:bg-green-100"
                             required
                         >
                         <p class="mt-1 text-xs text-gray-500">
-                            Somente arquivos PDF.
+                            Somente arquivos PDF. Caso exista mais de um arquivo, compacte-os em um único arquivo PDF antes de enviar.
                         </p>
                     </div>
                 </div>

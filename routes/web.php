@@ -14,6 +14,7 @@ use App\Http\Controllers\DocumentoRequerimentoController;
 use App\Http\Controllers\DocumentoAssuntoController;
 use App\Http\Controllers\ModeloController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RequerimentosPaisController;
 
 
 /*
@@ -109,6 +110,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/usuarios/registrar', [UsersController::class, 'create'])->name('admin.users.register');
     Route::post('/admin/usuarios/registrar', [UsersController::class, 'store'])->name('admin.users.criar-usuario');
 
+    // Cadastro de novo requerimento dos pais (enviado via e-mail)
+    Route::post('/admin/requerimentosPais', [RequerimentosPaisController::class, 'store'])->name('admin.requerimentosPais.store');
 });
 
 Route::middleware(['auth', 'role:admin,professor,servidor'])->group(function () {
