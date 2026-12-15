@@ -176,11 +176,11 @@
 .opcao-objeto-card {
     display: block;
     width: 100%;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     break-inside: avoid;
     page-break-inside: avoid;
     -webkit-column-break-inside: avoid;
-    padding: 12px 14px;
+    padding: 10px 12px;
     background: #ffffff;
     border: 1.5px solid #e2e8f0;
     border-radius: 8px;
@@ -203,7 +203,7 @@
 .opcao-header {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
 }
 
@@ -254,19 +254,21 @@
 .opcao-observacao {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    margin-top: 8px;
-    padding: 8px 12px;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 6px 10px;
     background: #fffbeb;
     border-radius: 6px;
     color: #78350f;
-    font-size: 0.83rem;
-    line-height: 1.5;
+    font-size: 0.78rem;
+    line-height: 1.35;
     font-weight: 500;
 }
 
 .opcao-observacao svg {
     flex-shrink: 0;
+    width: 13px;
+    height: 13px;
     margin-top: 2px;
     color: #b45309;
 }
