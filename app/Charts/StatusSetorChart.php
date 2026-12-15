@@ -15,43 +15,63 @@ class StatusSetorChart
 
         $emAnalise = [];
         $emAberto = [];
-        $emDespacho = [];
         $emIndeferimento = [];
+        $emPendencia = [];
+        $emDeferimento= [];
+        $emEncaminhamento = [];
+
+        $setoresExibidos = [];
 
         foreach ($setores as $sigla) {
-            $total = Requerimento::whereHas('setor', function ($q) use ($sigla) {
+
+            $query = Requerimento::whereHas('setor', function ($q) use ($sigla) {
                 $q->where('setor_sigla', $sigla);
-            })->count();
+            });
 
-            $analise = Requerimento::whereHas('setor', function ($qtdAnalise) use ($sigla) {
-                $qtdAnalise->where('setor_sigla', $sigla);
-            })->where('status', 'em análise')->count();
+            $total = (clone $query)->count();
 
-            $aberto = Requerimento::whereHas('setor', function ($qtdAberto) use ($sigla) {
-                $qtdAberto->where('setor_sigla', $sigla);
-            })->where('status', 'Aberto')->count();
+            $naoConcluidos = (clone $query)
+                ->where('status', '!=', 'Concluido')
+                ->count();
 
-            $despacho = Requerimento::whereHas('setor', function ($qtdDespacho) use ($sigla) {
-                $qtdDespacho->where('setor_sigla', $sigla);
-            })->where('status', 'Despacho')->count();
+            if ($total == 0 || $naoConcluidos == 0) {
+                continue;
+            }
 
-            $indeferido = Requerimento::whereHas('setor', function ($qtdIndeferido) use ($sigla) {
-                $qtdIndeferido->where('setor_sigla', $sigla);
-            })->where('status', 'Indeferido')->count();
+            $setoresExibidos[] = $sigla;
 
-            $emAnalise[] = $total > 0 ? round($analise) : 0;
-            $emAberto[] = $total > 0 ? round($aberto) : 0;
-            $emDespacho[] = $total > 0 ? round($despacho) : 0;
-            $emIndeferimento[] = $total > 0 ? round($indeferido) : 0;
+            $analise = (clone $query)->where('status', 'em análise')->count();
+            $aberto = (clone $query)->where('status', 'Aberto')->count();
+            $indeferido = (clone $query)->where('status', 'Indeferido')->count();
+            $pendente = (clone $query)->where('status', 'Pendente')->count();
+            $deferido = (clone $query)->where('status', 'Deferido')->count();
+            $encaminhado = (clone $query)->where('status', 'Encaminhado')->count();
+
+            $emAnalise[] = $analise;
+            $emAberto[] = $aberto;
+            $emIndeferimento[] = $indeferido;
+            $emPendencia[] = $pendente;
+            $emDeferimento[] = $deferido;
+            $emEncaminhamento[] = $encaminhado;
         }
         $progressBarChart = (new LarapexChart)->horizontalBarChart()
             ->setTitle('Status por Setor')
+            ->addData($emAberto, 'Aberto')
             ->addData($emAnalise, 'Em Análise')
-            ->addData($emAberto, 'Em Aberto')
-            ->addData($emDespacho, 'Despacho')
+            ->addData($emPendencia, 'Pendente')
+            ->addData($emEncaminhamento, 'Encaminhado')
+             ->addData($emDeferimento, 'Deferido')
             ->addData($emIndeferimento, 'Indeferido')
-            ->setXAxis($setores)
+            ->setXAxis($setoresExibidos)
             ->setHeight(220)
+            ->setColors([
+                '#32CC9B', 
+                '#FAAD0F', 
+                '#53D0CD', 
+                '#007bff', 
+                '#712E71', 
+                '#dc3545', 
+            ])
             ->setStacked()
             ->setOptions([
                 'grid' => ['show' => false],

@@ -1,7 +1,7 @@
     <!-- 2. Objeto do Requerimento -->
 <div class="form-step" data-step="2">
 
-    <div style="text-align: center; margin-bottom: 40px; font-size: 1.2rem;">
+    <div style="text-align: center; margin-bottom: 16px; font-size: 1.2rem;">
         <h3 id="titulo-setor-etapa2" style="margin: 0;">{{ $modeloAtivo['titulo'] ?? 'Requerimento Geral' }}</h3>
         <small id="nome-setor-etapa2" style="color: #666;">{{ $setorDestino['nome'] ?? 'Setor Responsável' }}</small>
     </div>

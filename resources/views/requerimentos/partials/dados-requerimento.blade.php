@@ -6,29 +6,29 @@
         <legend>Identificação do Aluno</legend>
 
         {{-- Linha 1: Nome, Matrícula, Turma --}}
-        <div class="ident-grid">
-            <div class="campo ident-nome">
+        <div class="ident-grid ident-grid-readonly">
+            <div class="campo ident-dado-nome">
                 <label>Nome:</label>
-                <input type="text" value="{{ auth()->user()->nome }}" readonly>
+                <span class="ident-dado-valor">{{ auth()->user()->nome }}</span>
             </div>
-            <div class="campo ident-sm">
+            <div class="campo">
                 <label>Matrícula:</label>
-                <input type="text" value="{{ auth()->user()->matricula ?? '' }}" readonly>
+                <span class="ident-dado-valor">{{ auth()->user()->matricula ?: '—' }}</span>
             </div>
-            <div class="campo ident-sm">
+            <div class="campo">
                 <label>Turma / Curso:</label>
-                <input type="text" value="{{ auth()->user()->turma_codigo ?? '' }}" readonly>
+                <span class="ident-dado-valor">{{ auth()->user()->turma_codigo ?: '—' }}</span>
             </div>
         </div>
 
         <div class="info-aluno">
             {{-- Linha 2: E-mail, Telefone --}}
             <div class="ident-grid">
-                <div class="campo ident-nome">
+                <div class="campo">
                     <label>E-mail Pessoal (editável):</label>
                     <input type="email" name="email_pessoal" value="{{ old('email_pessoal', auth()->user()->email_pessoal ?? '') }}" placeholder="seu.email@exemplo.com">
                 </div>
-                <div class="campo ident-sm">
+                <div class="campo">
                     <label>Telefone / WhatsApp (editável):</label>
                     <input type="text" name="telefone" value="{{ old('telefone', auth()->user()->telefone ?? '') }}" placeholder="(XX) XXXXX-XXXX">
                 </div>
@@ -36,19 +36,19 @@
 
             {{-- Linha 3: Rua, Bairro --}}
             <div class="ident-grid">
-                <div class="campo ident-nome">
+                <div class="campo">
                     <label>Rua e Número (editável):</label>
                     <input type="text" name="rua" value="{{ old('rua', auth()->user()->endereco?->rua ?? '') }}" placeholder="Ex: Rua Antonio Francisco, 60">
                 </div>
-                <div class="campo ident-sm">
+                <div class="campo">
                     <label>Bairro:</label>
                     <input type="text" name="bairro" value="{{ old('bairro', auth()->user()->endereco?->bairro ?? '') }}" placeholder="Bairro">
                 </div>
             </div>
 
             {{-- Linha 4: Cidade, UF, CEP --}}
-            <div class="ident-grid">
-                <div class="campo ident-nome">
+            <div class="ident-grid ident-grid-localizacao">
+                <div class="campo">
                     <label>Cidade:</label>
                     <input type="text" name="cidade" value="{{ old('cidade', auth()->user()->endereco?->cidade ?? '') }}" placeholder="Cidade">
                 </div>
@@ -131,17 +131,6 @@
                 @endforeach
             </div>
     </fieldset>
-
-    {{-- Botão Próximo — só aparece quando um setor for selecionado --}}
-    @if (!($isGuest ?? false))
-    <button type="button"
-            id="btn-proximo-setor"
-            class="btn-enviar"
-            onclick="mudarPasso(2)"
-            style="margin-top: 14px; display: {{ ($modeloChave ?? '') ? 'block' : 'none' }};">
-        Próximo →
-    </button>
-    @endif
 
     {{-- JSON com todos os setores para troca dinâmica sem reload --}}
     @if (!($isGuest ?? false))
