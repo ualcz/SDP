@@ -38,7 +38,7 @@ class RequerimentoController extends Controller
             }
 
             // Siglas de todas as coordenações que dependem do curso do aluno.
-            $coordenacoesRestritas = ['COINF', 'COADS', 'COMAM', 'COCIE', 'BIBLIOTECA', 'DACAD'];
+            $coordenacoesRestritas = ['COINF', 'COADS', 'COMAM', 'COCIE', 'BIBLIOTECA'];
 
             // 1. Filtra a lista de modelos pelo curso do aluno autenticado
             $modelos = array_filter($modelos, function ($mod) use ($coordenacaoPermitida, $coordenacoesRestritas) {
