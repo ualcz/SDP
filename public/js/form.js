@@ -156,8 +156,15 @@ function selecionarSetor(setorId) {
                     const descricaoBox = doc.descricao?.trim()
                         ? `<div style="background:#fffbeb;color:#78350f;padding:10px 14px;margin:8px 0 12px;font-size:15px;font-weight:600;line-height:1.5;border:1px solid #fcd34d;">${doc.descricao}</div>`
                         : '';
-                    const tipos = (doc.tipos_aceitos || '.pdf,.doc,.docx,.png,.jpg,.jpeg')
-                        .replace(/\s/g, '').replace(/\./g, '').split(',').map(t => '.' + t).join(',');
+                    const extensoesAceitas = (doc.tipos_aceitos || 'pdf,doc,docx,png,jpg,jpeg')
+                        .replace(/\s/g, '').replace(/\./g, '').split(',').filter(Boolean);
+                    const aceitaImagem = extensoesAceitas.some(ext =>
+                        ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'heic', 'heif'].includes(ext)
+                    );
+                    const tipos = [
+                        ...(aceitaImagem ? ['image/*'] : []),
+                        ...extensoesAceitas.map(ext => '.' + ext)
+                    ].join(',');
                     const docId = doc.id ?? idx;
                     const feedbackId = `feedback-documento-${idx}-${docId}`;
                     const exigeDocumentoResponsavel = alunoMenor && doc.exige_documentos_responsaveis;
@@ -448,62 +455,75 @@ document.addEventListener('DOMContentLoaded', () => {
  * Reduz resolução e qualidade preservando total legibilidade de textos e assinaturas.
  */
 async function comprimirImagem(file, maxDimension = 1920, quality = 0.78) {
-    if (!file.type.match(/^image\/(jpeg|jpg|png|webp)$/i) || file.size < 350 * 1024) {
+    if (!file.type.startsWith('image/') || file.size < 350 * 1024) {
         return file;
     }
 
-    return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const img = new Image();
-            img.onload = () => {
-                let width = img.width;
-                let height = img.height;
+    let bitmap = null;
+    let image = null;
+    let objectUrl = null;
+    let canvas = null;
 
-                if (width > maxDimension || height > maxDimension) {
-                    if (width > height) {
-                        height = Math.round((height * maxDimension) / width);
-                        width = maxDimension;
-                    } else {
-                        width = Math.round((width * maxDimension) / height);
-                        height = maxDimension;
-                    }
-                }
+    try {
+        if (typeof createImageBitmap === 'function') {
+            bitmap = await createImageBitmap(file);
+            image = bitmap;
+        } else {
+            objectUrl = URL.createObjectURL(file);
+            image = await new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error('Não foi possível decodificar a imagem.'));
+                img.src = objectUrl;
+            });
+        }
 
-                const canvas = document.createElement('canvas');
-                canvas.width = width;
-                canvas.height = height;
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(0, 0, width, height);
-                ctx.drawImage(img, 0, 0, width, height);
+        let width = image.width;
+        let height = image.height;
 
-                canvas.toBlob(
-                    (blob) => {
-                        if (!blob || blob.size >= file.size) {
-                            resolve(file);
-                            return;
-                        }
+        if (width > maxDimension || height > maxDimension) {
+            const scale = Math.min(maxDimension / width, maxDimension / height);
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+        }
 
-                        const novoNome = file.name.replace(/\.[^.]+$/, '.jpg');
-                        const compressedFile = new File([blob], novoNome, {
-                            type: 'image/jpeg',
-                            lastModified: Date.now()
-                        });
+        canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+            throw new Error('Não foi possível criar o contexto de imagem.');
+        }
 
-                        compressedFile.tamanhoOriginal = file.size;
-                        resolve(compressedFile);
-                    },
-                    'image/jpeg',
-                    quality
-                );
-            };
-            img.onerror = () => resolve(file);
-            img.src = event.target.result;
-        };
-        reader.onerror = () => resolve(file);
-        reader.readAsDataURL(file);
-    });
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(image, 0, 0, width, height);
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+        if (!blob) {
+            throw new Error('Não foi possível gerar a imagem otimizada.');
+        }
+        if (blob.size >= file.size) {
+            return file;
+        }
+
+        const novoNome = file.name.replace(/\.[^.]+$/, '.jpg');
+        const compressedFile = new File([blob], novoNome, {
+            type: 'image/jpeg',
+            lastModified: Date.now()
+        });
+        compressedFile.tamanhoOriginal = file.size;
+        return compressedFile;
+    } finally {
+        bitmap?.close();
+        if (objectUrl) {
+            URL.revokeObjectURL(objectUrl);
+        }
+        if (canvas) {
+            canvas.width = 0;
+            canvas.height = 0;
+        }
+    }
 }
 
 /**
@@ -516,7 +536,7 @@ async function processarCompressaoInput(input) {
 
     const arquivosOriginais = Array.from(input.files);
     const temImagemPesada = arquivosOriginais.some(
-        f => f.type.match(/^image\/(jpeg|jpg|png|webp)$/i) && f.size >= 350 * 1024
+        f => f.type.startsWith('image/') && f.size >= 350 * 1024
     );
 
     if (!temImagemPesada) {
@@ -526,6 +546,7 @@ async function processarCompressaoInput(input) {
     input.dataset.compressing = 'true';
     const cardCampo = input.closest('.campo') || input.parentElement;
     const feedbackBox = cardCampo?.querySelector('.file-feedback-box');
+    feedbackBox?.querySelectorAll('.status-otimizacao-erro').forEach(aviso => aviso.remove());
 
     let statusAviso = cardCampo?.querySelector('.status-otimizando');
     if (!statusAviso) {
@@ -541,9 +562,10 @@ async function processarCompressaoInput(input) {
     }
 
     try {
-        const arquivosProcessados = await Promise.all(
-            arquivosOriginais.map(file => comprimirImagem(file))
-        );
+        const arquivosProcessados = [];
+        for (const file of arquivosOriginais) {
+            arquivosProcessados.push(await comprimirImagem(file));
+        }
 
         const dataTransfer = new DataTransfer();
         arquivosProcessados.forEach(f => dataTransfer.items.add(f));
@@ -566,6 +588,14 @@ async function processarCompressaoInput(input) {
         }
     } catch (err) {
         console.warn('Erro ao otimizar imagem no cliente:', err);
+        if (feedbackBox) {
+            const avisoErro = document.createElement('p');
+            avisoErro.className = 'status-otimizacao-erro';
+            avisoErro.style.cssText = 'color:#b45309;font-size:12px;margin-top:6px;';
+            avisoErro.textContent = 'Não foi possível reduzir a imagem neste aparelho; o arquivo original será enviado.';
+            feedbackBox.appendChild(avisoErro);
+            feedbackBox.style.display = 'block';
+        }
     } finally {
         if (statusAviso) {
             statusAviso.remove();

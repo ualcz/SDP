@@ -24,16 +24,17 @@ class ImagePageProcessor
     /**
      * Processa e adiciona uma imagem como uma página A4 no PDF.
      */
-    public function addImageAsPage(Fpdi $fpdi, string $imagePath): void
+    public function addImageAsPage(Fpdi $fpdi, string $imagePath): bool
     {
         $imageData = @file_get_contents($imagePath);
         if (!$imageData) {
-            return;
+            return false;
         }
 
         $gdImg = @imagecreatefromstring($imageData);
+        unset($imageData);
         if (!$gdImg) {
-            return;
+            return false;
         }
 
         // 1. Corrige rotação baseada em EXIF (comum em fotos tiradas de celular)
@@ -52,6 +53,7 @@ class ImagePageProcessor
 
         try {
             $this->renderToPage($fpdi, $tempJpg, $width, $height);
+            return true;
         } finally {
             if (file_exists($tempJpg)) {
                 @unlink($tempJpg);

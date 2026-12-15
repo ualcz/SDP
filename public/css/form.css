@@ -607,16 +607,36 @@ form {
 @media (max-width: 600px) {
     .ident-grid {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 8px;
     }
-    .ident-grid .campo,
-    .ident-grid .campo.ident-uf,
-    .ident-grid .campo.ident-cep {
-        flex: unset;
-        min-width: 0;
-        margin-bottom: 8px;
+    .ident-grid-readonly {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .ident-grid-readonly .ident-dado-nome {
+        grid-column: 1 / -1;
+    }
+    .ident-grid-localizacao {
+        grid-template-columns: minmax(0, 1fr) 70px minmax(90px, 1fr);
+    }
+    .ident-grid .campo {
+        min-width: 0;
+        margin-bottom: 0;
+    }
+}
+
+@media (max-width: 380px) {
+    .ident-grid-localizacao {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.ident-dado-valor {
+    display: block;
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 /* Card de setor ativo (setor atual da URL) */
