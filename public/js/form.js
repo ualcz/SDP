@@ -292,6 +292,11 @@ function mudarPasso(passo) {
     if (etapaAlvo) {
         etapaAlvo.style.display = 'block';
         etapaAlvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const estadoHistorico = window.history.state;
+        window.history.replaceState({
+            ...(estadoHistorico && typeof estadoHistorico === 'object' ? estadoHistorico : {}),
+            sdpRequerimentoEtapa: passo
+        }, '');
     }
 
 }
@@ -317,7 +322,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const radioSelecionado = form.querySelector('input[name="objetoDoRequerimento"]:checked');
     radioSelecionado?.dispatchEvent(new Event('change', { bubbles: true }));
 
-    mudarPasso(1);
+    let etapaInicial = Number(window.history.state?.sdpRequerimentoEtapa);
+    if (![1, 2, 3].includes(etapaInicial)) {
+        etapaInicial = 1;
+    }
+
+    if (etapaInicial > 1 && !form.querySelector('input[name="setor_id"]')?.value) {
+        etapaInicial = 1;
+    }
+
+    if (etapaInicial === 3) {
+        const temObjeto = form.querySelector('input[name="objetoDoRequerimento"]:checked');
+        const motivo = form.querySelector('textarea[name="motivo"]');
+        if (!temObjeto || !motivo?.value.trim()) {
+            etapaInicial = 2;
+        }
+    }
+
+    mudarPasso(etapaInicial);
 
     const btnEnviar = form.querySelector('button[type="submit"]');
 
