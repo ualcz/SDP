@@ -51,10 +51,7 @@ class PdfMergerService
                 if ($this->inspector->isPdf($arquivo, $caminho)) {
                     $this->pdfImporter->importFromFile($fpdi, $caminho);
                 } elseif ($this->inspector->isImage($arquivo, $caminho)) {
-                    if (!$this->imageProcessor->addImageAsPage($fpdi, $caminho)) {
-                        Log::info("PdfMergerService: Imagem não mesclável mantida como anexo: {$caminho}");
-                        $arquivosNaoMesclados[] = $arquivo;
-                    }
+                    $this->imageProcessor->addImageAsPage($fpdi, $caminho);
                 } else {
                     Log::info("PdfMergerService: Arquivo não mesclável mantido avulso: {$caminho}");
                     $arquivosNaoMesclados[] = $arquivo;

@@ -96,9 +96,6 @@
                                 $tiposAceitos = !empty($doc['tipos_aceitos'])
                                     ? '.' . str_replace(',', ',.', str_replace([' ', '.'], ['', ''], strtolower($doc['tipos_aceitos'])))
                                     : '.pdf,.doc,.docx,.png,.jpg,.jpeg';
-                                if (preg_match('/\.(?:png|jpe?g|gif|webp|heic|heif)(?:,|$)/i', $tiposAceitos)) {
-                                    $tiposAceitos = 'image/*,' . $tiposAceitos;
-                                }
                             @endphp
                             <div @class([
                                 'campo',
