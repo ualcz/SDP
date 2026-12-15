@@ -59,8 +59,15 @@
                         @auth
                             @if(auth()->user()->ehResponsavel() && auth()->user()->setoresSobResponsabilidade->count() > 0)
                                 @php
-                                    $setorAtivo = auth()->user()->setoresSobResponsabilidade->first(function($setor) {
-                                        return request()->is("setor/{$setor->id}*");
+                                    $paramSetor = request()->route('setor');
+                                    $setorRotaId = is_object($paramSetor) ? $paramSetor->id : $paramSetor;
+
+                                    $setorAtivo = auth()->user()->setoresSobResponsabilidade->first(function ($setor) use ($setorRotaId) {
+                                        if ($setorRotaId !== null) {
+                                            return (int) $setor->id === (int) $setorRotaId;
+                                        }
+
+                                        return request()->is("setor/{$setor->id}", "setor/{$setor->id}/*");
                                     });
                                 @endphp
 
@@ -81,12 +88,17 @@
 
                                     {{-- Lista de opções do Dropdown --}}
                                     <div class="dropdown-menu-setores" id="menuSetores">
-                                        @foreach(auth()->user()->setoresSobResponsabilidade as $setor)
-                                            <a href="{{ route('setor.responsavel.dashboard', $setor->id) }}"
-                                            class="dropdown-item {{ request()->is("setor/{$setor->id}*") ? 'active' : '' }}">
-                                                <span>{{ $setor->setor_sigla ?? $setor->nome }}</span>
-                                            </a>
-                                        @endforeach
+                                     @foreach(auth()->user()->setoresSobResponsabilidade as $setor)
+                                        @php
+                                            $isItemAtivo = $setorAtivo
+                                                ? (int) $setorAtivo->id === (int) $setor->id
+                                                : ($setorRotaId !== null && (int) $setorRotaId === (int) $setor->id);
+                                        @endphp
+                                        <a href="{{ route('setor.responsavel.dashboard', $setor->id) }}"
+                                        class="dropdown-item {{ $isItemAtivo ? 'active' : '' }}">
+                                            <span>{{ $setor->setor_sigla ?? $setor->sigla ?? $setor->nome }}</span>
+                                        </a>
+                                    @endforeach
                                     </div>
                                 </div>
                             @endif
