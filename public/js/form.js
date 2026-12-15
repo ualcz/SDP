@@ -244,13 +244,10 @@ function selecionarSetor(setorId) {
         }
     }
 
-    // 6. Mostrar botão Próximo
-    const btnProximo = document.getElementById('btn-proximo-setor');
-    if (btnProximo) btnProximo.style.display = 'block';
-
-    // 7. Limpar seleção de objeto anterior
+    // 6. Limpar seleção de objeto anterior
     document.querySelectorAll('input[name="objetoDoRequerimento"]').forEach(r => r.checked = false);
     mostrarDocumentosAssunto(0);
+    mudarPasso(2);
 }
 
 function mudarPasso(passo) {

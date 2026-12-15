@@ -132,17 +132,6 @@
             </div>
     </fieldset>
 
-    {{-- Botão Próximo — só aparece quando um setor for selecionado --}}
-    @if (!($isGuest ?? false))
-    <button type="button"
-            id="btn-proximo-setor"
-            class="btn-enviar"
-            onclick="mudarPasso(2)"
-            style="margin-top: 14px; display: {{ ($modeloChave ?? '') ? 'block' : 'none' }};">
-        Próximo →
-    </button>
-    @endif
-
     {{-- JSON com todos os setores para troca dinâmica sem reload --}}
     @if (!($isGuest ?? false))
     <script>
