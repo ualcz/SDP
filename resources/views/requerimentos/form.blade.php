@@ -88,7 +88,7 @@
         @include('requerimentos.partials.dados-requerimento')
     @endif
 
-    <script src="{{ asset('js/form.js') }}?v={{ filemtime(public_path('js/form.js')) }}"></script>
+    <script type="module" src="{{ asset('js/form.js') }}?v={{ filemtime(public_path('js/form.js')) }}"></script>
 
     @if ($errors->any())
         <script>
