@@ -28,18 +28,17 @@ class RequerimentoController extends Controller
 
             // Identifica o setor com base no início do código do curso
             if (str_starts_with($sufixoMatricula, '18')) {
-                $coordenacaoPermitida = 'COINF';
+                $coordenacaoPermitida = 'COINF - Coord. Informática';
             } elseif (str_starts_with($sufixoMatricula, 'SEAADS')) {
-                $coordenacaoPermitida = 'COADS';
+                $coordenacaoPermitida = 'COADS - Coord. de ADS';
             } elseif (str_starts_with($sufixoMatricula, '28')) {
-                $coordenacaoPermitida = 'COMAM';
+                $coordenacaoPermitida = 'COMAM - Coor. de Meio Ambiente';
             } elseif (str_starts_with($sufixoMatricula, 'SEALIC')) {
-                $coordenacaoPermitida = 'COCIE';
+                $coordenacaoPermitida = 'COCIE - Coord. Licenciatura';
             }
 
             // Siglas de todas as coordenações que dependem do curso do aluno.
-            $coordenacoesRestritas = ['COINF', 'COADS', 'COMAM', 'COCIE', 'BIBLIOTECA'];
-
+            $coordenacoesRestritas = ['COINF - Coord. Informática', 'COADS - Coord. de ADS', 'COMAM - Coord. de Meio Ambiente', 'COCIE - Coord. Licenciatura', 'BIBLIOTECA'];
             // 1. Filtra a lista de modelos pelo curso do aluno autenticado
             $modelos = array_filter($modelos, function ($mod) use ($coordenacaoPermitida, $coordenacoesRestritas) {
                 $sigla = strtoupper($mod['setor_sigla'] ?? '');
