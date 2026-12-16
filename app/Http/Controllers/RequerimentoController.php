@@ -32,7 +32,7 @@ class RequerimentoController extends Controller
             } elseif (str_starts_with($sufixoMatricula, 'SEAADS')) {
                 $coordenacaoPermitida = 'COADS - Coord. de ADS';
             } elseif (str_starts_with($sufixoMatricula, '28')) {
-                $coordenacaoPermitida = 'COMAM - Coor. de Meio Ambiente';
+                $coordenacaoPermitida = 'COMAM - Coord. de Meio Ambiente';
             } elseif (str_starts_with($sufixoMatricula, 'SEALIC')) {
                 $coordenacaoPermitida = 'COCIE - Coord. Licenciatura';
             }
@@ -46,7 +46,7 @@ class RequerimentoController extends Controller
                 [
                     'COINF - Coord. Informática',
                     'COADS - Coord. de ADS',
-                    'COMAM - Coor. de Meio Ambiente',
+                    'COMAM - Coord. de Meio Ambiente',
                     'COCIE - Coord. Licenciatura',
                     'BIBLIOTECA',
                 ]
