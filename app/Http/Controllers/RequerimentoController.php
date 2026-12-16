@@ -37,14 +37,26 @@ class RequerimentoController extends Controller
                 $coordenacaoPermitida = 'COCIE - Coord. Licenciatura';
             }
 
-            // Siglas de todas as coordenações que dependem do curso do aluno.
-            $coordenacoesRestritas = ['COINF - Coord. Informática', 'COADS - Coord. de ADS', 'COMAM - Coord. de Meio Ambiente', 'COCIE - Coord. Licenciatura', 'BIBLIOTECA'];
-            // 1. Filtra a lista de modelos pelo curso do aluno autenticado
-            $modelos = array_filter($modelos, function ($mod) use ($coordenacaoPermitida, $coordenacoesRestritas) {
-                $sigla = strtoupper($mod['setor_sigla'] ?? '');
+            $coordenacaoPermitida = $coordenacaoPermitida
+                ? mb_strtoupper(trim($coordenacaoPermitida), 'UTF-8')
+                : null;
 
-                if (in_array($sigla, $coordenacoesRestritas)) {
-                    return $sigla === $coordenacaoPermitida;
+            $coordenacoesRestritas = array_map(
+                fn ($sigla) => mb_strtoupper(trim($sigla), 'UTF-8'),
+                [
+                    'COINF - Coord. Informática',
+                    'COADS - Coord. de ADS',
+                    'COMAM - Coor. de Meio Ambiente',
+                    'COCIE - Coord. Licenciatura',
+                    'BIBLIOTECA',
+                ]
+            );
+
+            $modelos = array_filter($modelos, function ($mod) use ($coordenacaoPermitida, $coordenacoesRestritas) {
+                $sigla = mb_strtoupper(trim($mod['setor_sigla'] ?? ''), 'UTF-8');
+
+                if (in_array($sigla, $coordenacoesRestritas, true)) {
+                    return $coordenacaoPermitida !== null && $sigla === $coordenacaoPermitida;
                 }
 
                 return true;
