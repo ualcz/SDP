@@ -26,7 +26,7 @@
                                     onclick="toggleAcordeaoHome('{{ $cardId }}', this)"
                                     aria-expanded="false"
                                     aria-controls="{{ $cardId }}">
-                                <span class="cardapio-sigla">{{ $mod['setor_sigla'] ?? 'SETOR' }}</span>
+                                <span class="cardapio-sigla">{{ $mod['setor_sigla'] ?? 'SETOR' }} - {{ $mod['setor_nome'] ?? 'SETOR' }}</span>
                                 <svg class="home-acordeao-seta" width="16" height="16" viewBox="0 0 24 24"
                                      fill="none" stroke="currentColor" stroke-width="2.5"
                                      stroke-linecap="round" stroke-linejoin="round">
