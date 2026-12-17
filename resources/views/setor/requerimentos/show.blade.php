@@ -270,7 +270,7 @@
 
 
         </div>
-
+        {{-- Ações do Servidor --}}
         <div class="card-painel">
             <div style="display: flex; justify-content: space-between;" class="card-titulo">
                 <h2 >Ações</h2>
@@ -305,6 +305,14 @@
                                         Atender
                             </button>
                         </li>
+
+                        @if($requerimento->status == "Pendente")
+                            <li>
+                                <button class="acoes-btn" type="button" data-modal-target="modal-cancelar">
+                                    Cancelar
+                                </button>
+                            </li>
+                        @endif
                     </ul>
                 </nav>
             </div>
@@ -328,6 +336,8 @@
 
 {{-- Modal de atender --}}
 @include('setor.requerimentos.partials.modal-atender')
+{{-- Modal de cancelar --}}
+@include('setor.requerimentos.partials.modal-cancelar')
 
 <x-modal id="modal-status-ajuda" title="Olá, {{ Str::before(auth()->user()?->nome ?? 'usuário', ' ') }}!">
     <div class="space-y-3 text-gray-600">
