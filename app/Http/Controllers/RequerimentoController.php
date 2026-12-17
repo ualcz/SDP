@@ -28,13 +28,13 @@ class RequerimentoController extends Controller
 
             // Identifica o setor com base no início do código do curso
             if (str_starts_with($sufixoMatricula, '18')) {
-                $coordenacaoPermitida = 'COINF - Coord. Informática';
+                $coordenacaoPermitida = 'COINF';
             } elseif (str_starts_with($sufixoMatricula, 'SEAADS')) {
-                $coordenacaoPermitida = 'COADS - Coord. de ADS';
+                $coordenacaoPermitida = 'COADS';
             } elseif (str_starts_with($sufixoMatricula, '28')) {
-                $coordenacaoPermitida = 'COMAM - Coord. de Meio Ambiente';
+                $coordenacaoPermitida = 'COMAM';
             } elseif (str_starts_with($sufixoMatricula, 'SEALIC')) {
-                $coordenacaoPermitida = 'COCIE - Coord. Licenciatura';
+                $coordenacaoPermitida = 'COCIE';
             }
 
             $coordenacaoPermitida = $coordenacaoPermitida
@@ -44,10 +44,10 @@ class RequerimentoController extends Controller
             $coordenacoesRestritas = array_map(
                 fn ($sigla) => mb_strtoupper(trim($sigla), 'UTF-8'),
                 [
-                    'COINF - Coord. Informática',
-                    'COADS - Coord. de ADS',
-                    'COMAM - Coord. de Meio Ambiente',
-                    'COCIE - Coord. Licenciatura',
+                    'COINF',
+                    'COADS',
+                    'COMAM',
+                    'COCIE',
                     'BIBLIOTECA',
                 ]
             );
