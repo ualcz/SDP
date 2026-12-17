@@ -98,6 +98,8 @@
         </script>
     @endif
 
+    @include('requerimentos.partials.modal-duplicado')
+
     <script>
     document.addEventListener('DOMContentLoaded', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });

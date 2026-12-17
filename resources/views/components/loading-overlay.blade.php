@@ -269,7 +269,7 @@
 
                             setTimeout(() => {
                                 window.location.href = destino;
-                            }, 1600);
+                            }, 4000);
                         } else {
                             // Se o backend respondeu com HTML (ex: redirect seguido)
                             window.location.href = response.url || '{{ route("requerimentos.aluno.meusRequerimentos") }}';
@@ -283,9 +283,10 @@
                         }
 
                         let msg = 'Ocorreu um erro ao enviar o requerimento. Por favor, tente novamente.';
+                        let errData = null;
                         if (isJson) {
                             try {
-                                const errData = await response.json();
+                                errData = await response.json();
                                 if (errData.errors) {
                                     const erros = Object.values(errData.errors).flat();
                                     msg = erros.join('\n');
@@ -296,7 +297,12 @@
                         } else {
                             msg = 'Falha no envio (código ' + response.status + '). Por favor, tente novamente.';
                         }
-                        alert(msg);
+
+                        if (response.status === 429 && errData?.requerimento_url && typeof window.abrirModalRequerimentoDuplicado === 'function') {
+                            window.abrirModalRequerimentoDuplicado(errData);
+                        } else {
+                            alert(msg);
+                        }
                     }
                 } catch (networkError) {
                     clearInterval(intervalId);

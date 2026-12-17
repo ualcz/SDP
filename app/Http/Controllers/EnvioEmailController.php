@@ -111,6 +111,35 @@ class EnvioEmailController extends Controller
             ? 'Outros: ' . $request->input('objeto_outro')
             : ($request->input('objetoDoRequerimento') ?? $request->input('objeto', 'Requerimento Geral'));
 
+        // Impede envio duplicado do mesmo tipo de requerimento em menos de 10 minutos
+        $requerimentoRecente = Requerimento::where('usuario_id', $aluno->id)
+            ->where('setor_id', $setor->id)
+            ->where('objetoDoRequerimento', $objeto)
+            ->where('created_at', '>=', now()->subMinutes(10))
+            ->latest('id')
+            ->first();
+
+        if ($requerimentoRecente) {
+            $urlRequerimento = route('requerimentos.aluno.visualizar', $requerimentoRecente->id);
+            $mensagemDuplicado = 'Você já enviou um requerimento deste mesmo tipo nos últimos 10 minutos.';
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'message' => $mensagemDuplicado,
+                    'requerimento_id' => $requerimentoRecente->id,
+                    'protocolo' => $requerimentoRecente->protocolo,
+                    'requerimento_url' => $urlRequerimento,
+                ], 429);
+            }
+
+            return back()->withInput()->with('requerimento_duplicado', [
+                'mensagem' => $mensagemDuplicado,
+                'protocolo' => $requerimentoRecente->protocolo,
+                'objeto' => $requerimentoRecente->objetoDoRequerimento,
+                'url' => $urlRequerimento,
+            ]);
+        }
+
         $motivo = !empty($request->input('motivo'))
             ? $request->input('motivo')
             : (!empty($request->input('mensagem')) ? $request->input('mensagem') : 'Solicitação de ' . $objeto);
