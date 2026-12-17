@@ -69,5 +69,7 @@
     </script>
     <script src="{{ asset('js/modal.js') }}" defer></script>
 
+    @include('requerimentos.partials.modal-pendencia-global')
+
 </body>
 </html>

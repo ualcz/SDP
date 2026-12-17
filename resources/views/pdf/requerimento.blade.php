@@ -66,7 +66,8 @@
                 <td><span class="rotulo">Nº do CPF</span><span class="valor">{{ $aluno->cpf ?? '' }}</span></td>
             </tr>
             <tr>
-                <td colspan="4"><span class="rotulo">Nº da TURMA</span><span class="valor">{{ $aluno->turma_codigo ?? '' }}</span></td>
+                <td colspan="2"><span class="rotulo">Nº da Matrícula</span><span class="valor">{{ $aluno->matricula ?? '' }}</span></td>
+                <td colspan="2"><span class="rotulo">Nº da TURMA</span><span class="valor">{{ $aluno->turma_codigo ?? '' }}</span></td>
             </tr>
             <tr>
                 <td colspan="2"><span class="rotulo">Endereço</span><span class="valor">{{ $endereco?->rua ?? '' }}</span></td>

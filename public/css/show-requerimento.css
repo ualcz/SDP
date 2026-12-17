@@ -3,7 +3,8 @@
    ========================================================= */
 
 .detalhes-container {
-    width: min(1400px, 100% - 2rem);
+    width: calc(100% - 1rem);
+    max-width: none;
     margin: 0 auto 2rem;
     display: grid;
     grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
@@ -466,8 +467,8 @@
 .acoes-lista {
     display: flex;
     align-items: stretch;
-    gap: 1rem;
-    flex-wrap: wrap;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
     list-style: none;
     padding: 0;
     margin: 0 0 1.25rem 0;
@@ -475,7 +476,7 @@
 
 .acoes-lista > li {
     display: flex;
-    flex: 1 1 50px;
+    flex: 1 1 auto;
 }
 
 .acoes-btn {
@@ -484,13 +485,14 @@
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    padding: 8px 20px;
+    padding: 12px 14px;
     background: #F0FDF4;
     border: 1px solid #1A9F75;
     border-radius: 7px;
     color: #1A9F75;
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: bold;
+    white-space: nowrap;
     cursor: pointer;
     transition: background-color 0.2s, transform 0.15s;
 }
