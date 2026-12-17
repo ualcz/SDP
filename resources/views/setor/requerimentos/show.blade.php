@@ -301,8 +301,8 @@
                             </button>
                         </li>
                         <li>
-                            <button class='acoes-btn' type="button" data-modal-target="modal-atender" {{ ($requerimento->status == "Aberto" || $requerimento->status == "Encaminhado" || $requerimento->status == "Despacho") ? '' : 'disabled' }}>
-                                        Atender
+                            <button class='acoes-btn' type="button" data-modal-target="modal-atender" {{ ($requerimento->status == "Aberto" || $requerimento->status == "Pendente" || $requerimento->status == "Concluído" || $requerimento->status == "Encaminhado" || $requerimento->status == "Despacho") ? '' : 'disabled' }}>
+                                       {{ $requerimento->status == "Aberto" ? 'Atender' : 'Reabrir' }}
                             </button>
                         </li>
 
@@ -340,6 +340,7 @@
 
 {{-- Modal de atender --}}
 @include('setor.requerimentos.partials.modal-atender')
+
 {{-- Modal de cancelar --}}
 @include('setor.requerimentos.partials.modal-cancelar')
 

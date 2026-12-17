@@ -366,13 +366,13 @@
     </div>
 
     {{-- Dica visual sobre as tags aceitas no modelo DOCX --}}
-    <div class="dica-tags-docx">
+    <div class="dica-tags-docx" style="display: flex;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" style="flex-shrink: 0; margin-top: 1px;">
             <circle cx="12" cy="12" r="10"></circle>
             <line x1="12" y1="16" x2="12" y2="12"></line>
             <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
-        <div>
+        <div style="min-width: 0;">
             <strong>Modelos e Links:</strong> Você pode informar um <strong>Link Externo</strong> (site/sistema/formulário) e/ou anexar um <strong>Modelo DOCX</strong>. No arquivo DOCX, use tags como <code>&#123;&#123; nome &#125;&#125;</code>, <code>&#123;&#123; cpf &#125;&#125;</code>, <code>&#123;&#123; matricula &#125;&#125;</code>, <code>&#123;&#123; turma_codigo &#125;&#125;</code>, <code>&#123;&#123; email &#125;&#125;</code>, <code>&#123;&#123; telefone &#125;&#125;</code>, <code>&#123;&#123; data_nascimento &#125;&#125;</code>, <code>&#123;&#123; endereco &#125;&#125;</code> e <code>&#123;&#123; data &#125;&#125;</code> para preenchimento automático.
         </div>
     </div>

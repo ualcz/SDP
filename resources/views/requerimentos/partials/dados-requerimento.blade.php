@@ -97,7 +97,7 @@
                         <div class="cardapio-card {{ $isSetorAtivo ? 'cardapio-card-ativo' : '' }}" id="card-setor-{{ $mod['id'] }}">
                             <div class="cardapio-card-content">
                                 <div class="cardapio-header">
-                                    <span class="cardapio-sigla">{{ $mod['setor_sigla'] ?? 'SETOR' }}</span>
+                                    <span class="cardapio-sigla">{{ $mod['setor_sigla'] }} - {{ $mod['setor_nome'] ?? 'SETOR' }}</span>
                                 </div>
                                 <div class="cardapio-lista-wrapper">
                                     <strong class="cardapio-label">Opções disponíveis:</strong>
