@@ -1,12 +1,12 @@
 <link rel="stylesheet" href="{{ asset('css/btn-ajuda.css') }}">
 
 
-<x-modal id="modal-editar-{{ $assunto->id }}" title="Editar Requerimento">
+<x-modal id="modal-editar-{{ $assunto->id }}" title="Editar - {{ $assunto->descricao }}" size='xl'>
     {{-- <p style="color: #9b2525; font-size: 0.875rem; line-height: 1.4; background: #fef2f2; padding: 12px 14px; border-radius: 6px; margin-bottom: 12px;">
         Estamos atualizando a função de edição de requerimentos, por favor, tente novamente mais tarde.
     </p> --}}
 
-                            <div class="painel-edicao-assunto" style="background: #f8fafc; padding: 18px 20px;">
+                            <div class="painel-edicao-assunto">
 
                                 {{-- Campos de edição --}}
                                 <div class="painel-campos">
