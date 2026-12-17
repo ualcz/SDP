@@ -306,13 +306,17 @@
                             </button>
                         </li>
 
-                        @if($requerimento->status == "Pendente")
+
+                        {{-- TERMINAR PRIMEIRO O FLUXO --}}
+
+
+                        {{-- @if($requerimento->status == "Pendente")
                             <li>
                                 <button class="acoes-btn" type="button" data-modal-target="modal-cancelar">
                                     Cancelar
                                 </button>
                             </li>
-                        @endif
+                        @endif --}}
                     </ul>
                 </nav>
             </div>
