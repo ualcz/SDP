@@ -1,5 +1,5 @@
 @auth
-    @if(auth()->user()->tipo === 'aluno' && !request()->routeIs('requerimentos.aluno.visualizar'))
+    @if(auth()->user()->role === 'aluno' && !request()->routeIs('requerimentos.aluno.visualizar'))
         @php
             $reqsPendentesDoc = \App\Models\Requerimento::where('usuario_id', auth()->id())
                 ->where('status', 'Pendente')
