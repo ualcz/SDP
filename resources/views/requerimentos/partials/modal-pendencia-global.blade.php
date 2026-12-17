@@ -1,5 +1,5 @@
 @auth
-    @if(!request()->routeIs('requerimentos.aluno.visualizar'))
+    @if(auth()->user()->tipo === 'aluno' && !request()->routeIs('requerimentos.aluno.visualizar'))
         @php
             $reqsPendentesDoc = \App\Models\Requerimento::where('usuario_id', auth()->id())
                 ->where('status', 'Pendente')
@@ -10,6 +10,7 @@
                 ])
                 ->get();
         @endphp
+
 
         @if($reqsPendentesDoc->isNotEmpty())
             <x-modal id="modal-pendencia-global" title="Ação Necessária: Documento Pendente">
