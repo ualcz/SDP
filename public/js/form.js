@@ -1,12 +1,12 @@
-import { processarCompressaoInput } from './form/image-compressor.js';
+import { processarCompressaoInput } from './form/image-compressor.js?v=20261218';
 import {
     alternarObjetoOutro,
     atualizarAssuntoSelecionado,
     mostrarDocumentosAssunto,
     mudarPasso,
     verInfoAluno
-} from './form/steps.js';
-import { selecionarSetor } from './form/setor.js';
+} from './form/steps.js?v=20261218';
+import { selecionarSetor } from './form/setor.js?v=20261218';
 
 // Expõe funções usadas por atributos inline (onclick/onchange) e scripts Blade
 window.verInfoAluno = verInfoAluno;

@@ -1,4 +1,4 @@
-import { mudarPasso, mostrarDocumentosAssunto } from './steps.js';
+import { mudarPasso, mostrarDocumentosAssunto } from './steps.js?v=20261218';
 
 let setorAtualId = null;
 

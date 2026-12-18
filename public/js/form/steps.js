@@ -1,4 +1,4 @@
-import { getSetorAtualId } from './setor.js';
+import { getSetorAtualId } from './setor.js?v=20261218';
 
 export function verInfoAluno() {
     const divInfoAluno = document.querySelector('.info-aluno');
