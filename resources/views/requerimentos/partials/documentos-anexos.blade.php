@@ -75,7 +75,7 @@
             $assuntoSelecionadoOld = old('objetoDoRequerimento');
         @endphp
 
-        <div id="container-documentos">
+        <div id="container-documentos" data-modelo-url-template="{{ route('documentos-assunto.modelo', ['documento' => '__ID__']) }}">
             @foreach($assuntosList as $idx => $assuntoItem)
                 @php
                     $isAssuntoAtivo = $assuntoSelecionadoOld

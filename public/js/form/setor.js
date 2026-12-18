@@ -2,6 +2,15 @@ import { mudarPasso, mostrarDocumentosAssunto } from './steps.js';
 
 let setorAtualId = null;
 
+function escaparHtml(valor) {
+    return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
 export function getSetorAtualId() {
     return setorAtualId;
 }
@@ -97,6 +106,7 @@ export function selecionarSetor(setorId) {
     // 5. Reconstruir blocos de documentos (etapa 3)
     const containerDocs = document.getElementById('container-documentos');
     if (containerDocs) {
+        const modeloUrlTemplate = containerDocs.dataset.modeloUrlTemplate || '';
         containerDocs.innerHTML = '';
         const assuntos  = setor.assuntos_detalhes || [];
         const alunoMenor = window.SDP_MENOR || false;
@@ -123,12 +133,59 @@ export function selecionarSetor(setorId) {
                     const docId = doc.id ?? idx;
                     const feedbackId = `feedback-documento-${idx}-${docId}`;
                     const exigeDocumentoResponsavel = alunoMenor && doc.exige_documentos_responsaveis;
+                    let modeloActions = '';
+
+                    if (doc.arquivo_modelo) {
+                        const modeloUrl = modeloUrlTemplate
+                            ? modeloUrlTemplate.replace('__ID__', encodeURIComponent(docId))
+                            : `/documentos-assunto/${encodeURIComponent(docId)}/modelo`;
+                        modeloActions += `
+                            <a href="${escaparHtml(modeloUrl)}"
+                               style="display:inline-flex;align-items:center;gap:6px;color:#1d4ed8;font-size:13px;line-height:1.2;font-weight:600;text-decoration:underline;"
+                               title="Baixar modelo preenchido com seus dados em formato PDF">
+                                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                Baixar modelo preenchido (PDF)
+                            </a>`;
+                    }
+
+                    if (doc.link_modelo) {
+                        let linkExterno = '';
+                        try {
+                            const url = new URL(doc.link_modelo, window.location.origin);
+                            if (url.protocol === 'http:' || url.protocol === 'https:') {
+                                linkExterno = url.href;
+                            }
+                        } catch (_) {}
+
+                        if (linkExterno) {
+                            modeloActions += `
+                                <a href="${escaparHtml(linkExterno)}" target="_blank" rel="noopener noreferrer"
+                                   style="display:inline-flex;align-items:center;gap:6px;color:#0284c7;font-size:13px;line-height:1.2;font-weight:600;text-decoration:underline;"
+                                   title="Acessar site ou formul\u00E1rio externo">
+                                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                        <polyline points="15 3 21 3 21 9"></polyline>
+                                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                                    </svg>
+                                    Acessar site / formul\u00E1rio externo
+                                </a>`;
+                        }
+                    }
+
+                    const modeloActionsBox = modeloActions
+                        ? `<div style="display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 12px;">${modeloActions}</div>`
+                        : '';
                     docsHtml += `
                         <div class="campo documento-configurado ${doc.obrigatorio ? 'documento-obrigatorio' : ''}">
                             <label style="display:block;font-weight:bold;margin-bottom:4px;font-size:14px;">
                                 ${doc.nome} ${obrigatorioLabel}
                             </label>
                             ${descricaoBox}
+                            ${modeloActionsBox}
                             <small style="display:block;color:#666;margin-bottom:8px;font-size:12px;">
                                 ${doc.obrigatorio ? 'Campo obrigatório.' : 'Documento opcional. Selecione um arquivo.'}
                             </small>
