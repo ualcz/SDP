@@ -80,9 +80,8 @@
                 <td><span class="rotulo">CEP</span><span class="valor">{{ $endereco?->cep ?? '' }}</span></td>
             </tr>
             <tr>
-                <td colspan="2"><span class="rotulo">Curso/Turma</span><span class="valor">{{ $aluno->turma_codigo ?? '' }}</span></td>
-                <td><span class="rotulo">Data</span><span class="valor">{{ date('d/m/Y') }}</span></td>
-                <td><span class="rotulo">Assinatura</span><span class="valor"></span></td>
+                <td colspan="1"><span class="rotulo">Data do requerimento</span><span class="valor">{{ date('d/m/Y') }}</span></td>
+                <td colspan="3"><span class="rotulo">Assinatura</span><span class="valor"></span></td>
             </tr>
         </table>
     </div>
