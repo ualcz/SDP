@@ -54,18 +54,6 @@
                 </div>
             @endif
 
-            @if(auth()->user()->role === 'admin')
-                {{-- Matriculas que podem acessar --}}
-                <div class="form-group col-span-12" style="margin-top: 4px;">
-                    <label class="card-toggle-ativo">
-                        <div>
-                            <strong style="display: block; font-size: 0.875rem; color: #1e293b;">Matrículas que podem acessar</strong>
-                            <span style="font-size: 0.75rem; color: #64748b;">Selecione as matrículas que podem acessar este setor.</span>
-                        </div>
-                    </label>
-                </div>
-            @endif
-
             {{-- Botão de Salvar --}}
             <div class="col-span-12" style="margin-top: 10px;">
                 <button type="submit" class="btn-salvar">
