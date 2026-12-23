@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make(env('ADMIN_PASSWORD', 'admin123')),
                 'role' => 'admin',
                 'matricula' => null,
+                'cargo_id' => $cargoAdmin->id,
             ]
         );
 
@@ -62,5 +63,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call(AlunosTesteSeeder::class);
         $this->call(ModeloRequerimentoSeeder::class);
+        $this->call(SetoresObjetosDemoSeeder::class);
     }
 }

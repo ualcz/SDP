@@ -193,6 +193,8 @@ a {
     flex-direction: column;
     padding: 6px;
     gap: 2px;
+    max-height: 280px;
+    overflow-y: auto;
     z-index: 1000;
     margin-left: 0;
 }
