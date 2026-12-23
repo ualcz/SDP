@@ -204,13 +204,23 @@
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
                             </a>
-                            <a href="{{ route('admin.setores.edit', $modelo->id) }}" class="btn-acao">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                                </svg>
-                                Editar
-                            </a>
+                            @php
+                                $uSetor = auth()->user();
+                                $podeEditarSetor = $uSetor && (
+                                    $uSetor->isAdmin()
+                                    || $uSetor->temPermissao('editar_setores')
+                                    || $uSetor->temPermissao('criar_objeto_requerimento')
+                                );
+                            @endphp
+                            @if($podeEditarSetor)
+                                <a href="{{ route('admin.setores.edit', $modelo->id) }}" class="btn-acao">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                    </svg>
+                                    Editar
+                                </a>
+                            @endif
                         </div>
                     </td>
                 </tr>
@@ -223,6 +233,15 @@
     </table>
 </div>
 
+@php
+    $uSetorTopo = auth()->user();
+    $podeEditarSetorGlobal = $uSetorTopo && (
+        $uSetorTopo->isAdmin()
+        || $uSetorTopo->temPermissao('editar_setores')
+    );
+@endphp
+
+@if($podeEditarSetorGlobal)
 <div class="admin-card">
                 @php
                     $selecionados = old('responsaveis', $reportRecipientIds ?? []);
@@ -302,4 +321,5 @@
         editSection.classList.toggle('is-open');
     }
 </script>
+@endif
 @endsection

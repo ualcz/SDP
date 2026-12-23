@@ -3,11 +3,21 @@
 use App\Models\Requerimento;
 use App\Models\Setor;
 use App\Models\Usuario;
+use App\Models\Cargo;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
+    Schema::create('cargos', function (Blueprint $table) {
+        $table->id();
+        $table->string('nome');
+        $table->text('descricao')->nullable();
+        $table->boolean('is_admin')->default(false);
+        $table->json('permissoes')->nullable();
+        $table->timestamps();
+    });
+
     Schema::create('usuarios', function (Blueprint $table) {
         $table->id();
         $table->string('nome');
@@ -15,6 +25,7 @@ beforeEach(function () {
         $table->string('password');
         $table->string('turma_codigo')->nullable();
         $table->string('role')->default('aluno');
+        $table->unsignedBigInteger('cargo_id')->nullable();
         $table->timestamps();
     });
 
@@ -189,4 +200,49 @@ it('paginates the sector dashboard and preserves filters', function () {
         })
         ->assertSeeText('Página 2 de 2')
         ->assertSeeText('Anterior');
+});
+
+it('allows an administrative cargo to access and attend a sector without assignment', function () {
+    $cargoAdmin = Cargo::create([
+        'nome' => 'Gestor administrativo',
+        'descricao' => 'Acesso administrativo',
+        'is_admin' => true,
+        'permissoes' => [],
+    ]);
+
+    $usuario = Usuario::create([
+        'nome' => 'Administrador por cargo',
+        'email' => 'admin-cargo@example.com',
+        'password' => Hash::make('password'),
+        'role' => 'servidor',
+        'cargo_id' => $cargoAdmin->id,
+    ]);
+
+    $setor = Setor::create([
+        'setor_sigla' => 'SETOR-X',
+        'setor_nome' => 'Setor não atribuído',
+        'titulo' => 'Requerimentos do Setor X',
+    ]);
+
+    $aluno = Usuario::create([
+        'nome' => 'Aluno',
+        'email' => 'aluno-setor-x@example.com',
+        'password' => Hash::make('password'),
+        'role' => 'aluno',
+    ]);
+
+    Requerimento::create([
+        'usuario_id' => $aluno->id,
+        'setor_id' => $setor->id,
+        'objetoDoRequerimento' => 'Solicitação administrativa',
+        'motivo' => 'Teste de acesso',
+        'status' => 'Aberto',
+    ]);
+
+    expect($usuario->isAdmin())->toBeTrue();
+
+    $this->actingAs($usuario)
+        ->get(route('setor.responsavel.dashboard', $setor->id))
+        ->assertOk()
+        ->assertSee('Solicitação administrativa');
 });

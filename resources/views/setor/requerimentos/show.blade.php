@@ -270,6 +270,14 @@
 
 
         </div>
+        @php
+            $usuarioSetor = auth()->user();
+            $podeAtender = $usuarioSetor->isAdmin()
+                || $usuarioSetor->ehResponsavelDoSetor($setor->id);
+            $podeEncaminhar = $podeAtender;
+        @endphp
+
+        @if($podeAtender || $podeEncaminhar)
         {{-- Ações do Servidor --}}
         <div class="card-painel">
             <div style="display: flex; justify-content: space-between;" class="card-titulo">
@@ -280,6 +288,7 @@
             <div>
                 <nav class="acoes-nav">
                     <ul class="acoes-lista">
+                        @if($podeAtender)
                         <li>
                             <button class='acoes-btn' type="button" data-modal-target="modal-deferir/indeferir" {{ $requerimento->status == "Em Análise" ? '' : 'disabled' }}>
                                     Deferir/Indeferir
@@ -288,11 +297,6 @@
                         <li>
                             <button class='acoes-btn' type="button" data-modal-target="modal-pendencia" {{ $requerimento->status == "Em Análise" ? '' : 'disabled' }}>
                                         Solicitar Alteração
-                            </button>
-                        </li>
-                        <li>
-                            <button class='acoes-btn' type="button" data-modal-target="modal-encaminhar" {{ $requerimento->status == "Em Análise" ? '' : 'disabled' }}>
-                                        Encaminhar
                             </button>
                         </li>
                         <li>
@@ -305,6 +309,14 @@
                                        {{ $requerimento->status == "Aberto" ? 'Atender' : 'Reabrir' }}
                             </button>
                         </li>
+                        @endif
+                        @if($podeEncaminhar)
+                        <li>
+                            <button class='acoes-btn' type="button" data-modal-target="modal-encaminhar" {{ $requerimento->status == "Em Análise" ? '' : 'disabled' }}>
+                                        Encaminhar
+                            </button>
+                        </li>
+                        @endif
 
 
                         {{-- TERMINAR PRIMEIRO O FLUXO --}}
@@ -321,19 +333,17 @@
                 </nav>
             </div>
         </div>
+        @endif
 
     </div>
 </div>
 
 {{-- Modal de Deferimento-conclusão --}}
+@if($podeAtender)
 @include('setor.requerimentos.partials.modal-deferido')
 
 {{-- Modal de Pendencia --}}
 @include('setor.requerimentos.partials.modal-pendencia')
-
-
-{{-- Modal de encaminhamento --}}
-@include('setor.requerimentos.partials.modal-encaminhar')
 
 {{-- Modal de encaminhamento --}}
 @include('setor.requerimentos.partials.modal-concluir')
@@ -343,6 +353,10 @@
 
 {{-- Modal de cancelar --}}
 @include('setor.requerimentos.partials.modal-cancelar')
+@endif
+@if($podeEncaminhar)
+@include('setor.requerimentos.partials.modal-encaminhar')
+@endif
 
 <x-modal id="modal-status-ajuda" title="Olá, {{ Str::before(auth()->user()?->nome ?? 'usuário', ' ') }}!">
     <div class="space-y-3 text-gray-600">

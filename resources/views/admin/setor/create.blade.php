@@ -166,6 +166,7 @@
                        placeholder="setor@ifba.edu.br">
             </div>
 
+            @if(auth()->user()->isAdmin() || auth()->user()->temPermissao('atribuir_servidores_setor'))
             {{-- Responsáveis pelo Setor --}}
             <div class="form-group col-span-12">
                 <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #334155;">
@@ -196,6 +197,7 @@
                     @endforeach
                 </div>
             </div>
+            @endif
 
             {{-- Status Ativo --}}
             <div class="form-group col-span-12" style="margin-top: 4px;">

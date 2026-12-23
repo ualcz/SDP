@@ -4,15 +4,25 @@
         <h3 style="margin: 0; font-size: 1.15rem; font-weight: 600; color: #1f2937;">
             2. Requerimentos e Documentos Exigidos
         </h3>
-        <a href="{{ route('admin.setores.assuntos.create', $modelo->id) }}"
-           class="btn-salvar"
-           style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; font-weight: 600; font-size: 0.8125rem; border-radius: 6px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            Novo Requerimento
-        </a>
+        @php
+            $podeGerenciarObjeto = auth()->user()?->temPermissao('criar_objeto_requerimento');
+        @endphp
+        @if($podeGerenciarObjeto)
+            <a href="{{ route('admin.setores.assuntos.create', $modelo->id) }}"
+               class="btn-salvar"
+               style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; font-weight: 600; font-size: 0.8125rem; border-radius: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Novo Requerimento
+            </a>
+        @else
+            <button type="button" disabled title="Você não tem permissão para criar objetos de requerimento"
+                    style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; font-weight: 600; font-size: 0.8125rem; border-radius: 6px; background: #e5e7eb; color: #9ca3af; border: 1px solid #d1d5db; cursor: not-allowed;">
+                Novo Requerimento
+            </button>
+        @endif
     </div>
 
     {{-- Formulários de update dos assuntos (fora da tabela para HTML 100% válido) --}}
@@ -64,17 +74,27 @@
                         </td>
                         <td style="text-align: center; vertical-align: middle;">
                             <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
-                                <button type="button"
-                                        class="btn-editar-sm"
-                                        data-modal-target="{{ $modalId }}"
-                                        title="Editar requerimento e gerenciar documentos">
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                                    </svg>
-                                    Editar
-                                </button>
+                                @if($podeGerenciarObjeto)
+                                    <button type="button"
+                                            class="btn-editar-sm"
+                                            data-modal-target="{{ $modalId }}"
+                                            title="Editar requerimento e gerenciar documentos">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                        </svg>
+                                        Editar
+                                    </button>
+                                @else
+                                    <button type="button"
+                                            disabled
+                                            title="Você não tem permissão para editar objetos de requerimento"
+                                            style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; background: #e5e7eb; color: #9ca3af; border: 1px solid #d1d5db; cursor: not-allowed;">
+                                        Editar
+                                    </button>
+                                @endif
 
+                                @if($podeGerenciarObjeto)
                                 <div class="arrow-actions" style="display: flex; flex-direction: column; gap: 2px;">
                                     @if ($assunto->ordem > $modelo->assuntos->min('ordem'))
                                         <form action="{{ route('admin.reordenarAssunto', [$assunto->id, 'up']) }}" method="POST" style="margin: 0;">
@@ -98,6 +118,7 @@
                                         </form>
                                     @endif
                                 </div>
+                                @endif
                             </div>
                         </td>
                     </tr>
