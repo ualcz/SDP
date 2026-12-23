@@ -142,7 +142,7 @@
                     @endif
 
                     {{-- Administração do Sistema --}}
-                    @if($usuario->isAdmin() || $usuario->ehResponsavel())
+                    @if($usuario->isAdmin() || $usuario->ehResponsavel() || $usuario->temPermissao('gerenciar_usuarios') || $usuario->temPermissao('atribuir_servidores_setor'))
                         <div class="menu-divider" style="margin: 8px 0;"></div>
                         <div class="menu-section-label">Configurações</div>
 
@@ -156,7 +156,7 @@
                             <span>Setores</span>
                         </a>
 
-                        @if($usuario->isAdmin())
+                        @if($usuario->isAdmin() || $usuario->temPermissao('gerenciar_usuarios') || $usuario->temPermissao('atribuir_servidores_setor'))
                             <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                                 <div class="nav-icon">
                                     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -165,7 +165,9 @@
                                 </div>
                                 <span>Usuários</span>
                             </a>
+                        @endif
 
+                        @if($usuario->isAdmin() || $usuario->temPermissao('gerenciar_cargos'))
                             <a href="{{ route('admin.cargos.index') }}" class="nav-link {{ request()->routeIs('admin.cargos.*') ? 'active' : '' }}">
                                 <div class="nav-icon">
                                     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

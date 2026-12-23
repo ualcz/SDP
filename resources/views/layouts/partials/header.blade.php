@@ -110,7 +110,8 @@
                         @php
                             $uHeader = auth()->user();
                             $podeSetores = $uHeader->isAdmin() || $uHeader->isServidor() || $uHeader->temPermissao('editar_setores') || $uHeader->temPermissao('criar_objeto_requerimento') || $uHeader->temPermissao('atribuir_servidores_setor');
-                            $podeUsuarios = $uHeader->temPermissao('gerenciar_usuarios');
+                            $podeUsuarios = $uHeader->temPermissao('gerenciar_usuarios')
+                                || $uHeader->temPermissao('atribuir_servidores_setor');
                             $podeCargos = $uHeader->temPermissao('gerenciar_cargos');
                         @endphp
                         @if($podeSetores || $podeUsuarios || $podeCargos)

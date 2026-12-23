@@ -55,12 +55,7 @@ class AdminSetorController extends Controller
 
     public function create()
     {
-
-        $usuarios = Usuario::where('role', '!=', 'aluno')
-        ->orderBy('nome')
-        ->get();
-
-        return view('admin.setor.create', compact('usuarios'));
+        return view('admin.setor.create');
     }
 
     public function store(Request $request)
@@ -71,17 +66,8 @@ class AdminSetorController extends Controller
             'setor_nome'     => 'required|string|max:255',
             'email'          => 'nullable|email|max:255',
             'ativo'          => 'nullable|boolean',
-            'responsaveis'   => 'nullable|array',
-            'responsaveis.*' => 'exists:usuarios,id',
+            'responsaveis'   => 'prohibited',
         ]);
-
-        if (
-            $request->has('responsaveis')
-            && !$request->user()->isAdmin()
-            && !$request->user()->temPermissao('atribuir_servidores_setor')
-        ) {
-            abort(403, 'Você não pode atribuir responsáveis ao setor.');
-        }
 
         $setor = Setor::create([
             'titulo'      => $dados['titulo'],
@@ -90,11 +76,6 @@ class AdminSetorController extends Controller
             'email'       => $dados['email'] ?? null,
             'ativo'       => $request->has('ativo'),
         ]);
-
-
-        if ($request->has('responsaveis')) {
-            $setor->responsaveis()->sync($request->input('responsaveis'));
-        }
 
         return redirect()->route('admin.setores.edit', $setor->id)
             ->with('success', 'Setor criado com sucesso!');
@@ -108,12 +89,7 @@ class AdminSetorController extends Controller
         $setor = Setor::with(['assuntos.documentos', 'responsaveis'])->findOrFail($id);
         $modelo = $setor;
 
-        // Busca a lista de todos os usuários para o formulário de seleção
-        $usuarios = Usuario::where('role', '!=', 'aluno')
-        ->orderBy('nome')
-        ->get();
-
-        return view('admin.setor.edit', compact('setor', 'modelo', 'usuarios'));
+        return view('admin.setor.edit', compact('setor', 'modelo'));
     }
 
     public function reordenarAssuntos($id, $direcao){
@@ -149,8 +125,7 @@ class AdminSetorController extends Controller
             'setor_nome'     => 'required|string|max:255',
             'email'          => 'nullable|email|max:255',
             'ativo'          => 'nullable|boolean',
-            'responsaveis'   => 'nullable|array',
-            'responsaveis.*' => 'exists:usuarios,id',
+            'responsaveis'   => 'prohibited',
         ]);
 
         $dadosAtualizados = [
@@ -160,22 +135,11 @@ class AdminSetorController extends Controller
             'email'       => $dados['email'] ?? null,
         ];
 
-        $podeAtribuirResponsaveis = $request->user()->isAdmin()
-            || $request->user()->temPermissao('atribuir_servidores_setor');
-        if ($request->has('responsaveis') && !$podeAtribuirResponsaveis) {
-            abort(403, 'Você não pode atribuir responsáveis ao setor.');
-        }
-
         if ($request->user()->isAdmin()) {
             $dadosAtualizados['ativo'] = $request->has('ativo');
         }
 
         $setor->update($dadosAtualizados);
-
-        // Apenas administradores podem alterar os responsáveis do setor.
-        if ($podeAtribuirResponsaveis) {
-            $setor->responsaveis()->sync($request->input('responsaveis', []));
-        }
 
         return redirect()->route('admin.setores.edit', $setor->id)
             ->with('success', 'Setor atualizado com sucesso!');

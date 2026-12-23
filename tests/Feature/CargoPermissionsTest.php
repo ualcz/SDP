@@ -218,6 +218,38 @@ it('shows the deactivation button for another administrator to an admin viewer',
         ->and($html)->not->toContain('title="Contas administradoras ativas são protegidas contra desativação"');
 });
 
+it('lets users with only sector-assignment permission manage sector links without user administration actions', function () {
+    $cargo = Cargo::create([
+        'nome' => 'Atribuidor de setores',
+        'is_admin' => false,
+        'permissoes' => ['atribuir_servidores_setor'],
+    ]);
+    $atribuidor = criarUsuarioPermissoes('servidor', $cargo);
+    $servidor = criarUsuarioPermissoes('servidor');
+    $setor = Setor::create([
+        'setor_sigla' => 'TESTE',
+        'setor_nome' => 'Setor de teste',
+        'titulo' => 'Setor de teste',
+    ]);
+
+    $this->actingAs($atribuidor)
+        ->get(route('admin.users.index'))
+        ->assertOk()
+        ->assertSee('Atribuir Setor')
+        ->assertDontSee('Novo usuário')
+        ->assertDontSee('Atribuir Cargo')
+        ->assertDontSee('Desativar');
+
+    $this->patch(route('admin.users.toggle-ativo', $servidor))->assertForbidden();
+    $this->patch(route('admin.users.atribuir-cargo', $servidor))->assertForbidden();
+
+    $this->patch(route('admin.users.atribuir-setores', $servidor), [
+        'setores' => [$setor->id],
+    ])->assertRedirect(route('admin.users.index'));
+
+    expect($servidor->fresh()->setoresSobResponsabilidade->modelKeys())->toBe([$setor->id]);
+});
+
 it('prevents other administrators from changing or deleting the default Admin cargo', function () {
     $adminCargoPadrao = Cargo::create([
         'nome' => 'Admin',
@@ -296,6 +328,8 @@ it('renders sector general details read-only for cargos that only create request
         'setor_nome' => 'Coordenação de Registros Escolares',
         'titulo' => 'Requerimento CORES',
     ]);
+    $responsavel = criarUsuarioPermissoes('servidor');
+    $setor->responsaveis()->attach($responsavel->id);
 
     $this->actingAs($usuario);
     $html = view('admin.setor.partials.dados-gerais', [
@@ -304,6 +338,9 @@ it('renders sector general details read-only for cargos that only create request
     ])->render();
 
     expect($html)->toContain('Dados gerais em modo de leitura')
+        ->and($html)->toContain('Responsáveis pelo setor')
+        ->and($html)->toContain('Servidor')
+        ->and($html)->not->toContain('name="responsaveis[]"')
         ->and($html)->not->toContain('Salvar Dados Gerais')
         ->and($html)->not->toContain('<form');
 });
@@ -486,4 +523,34 @@ it('does not let create-object permission grant sector-edit routes', function ()
             'setor_nome' => 'Setor de teste',
         ])
         ->assertForbidden();
+});
+
+it('does not accept sector-responsible assignments from sector create or edit forms', function () {
+    $admin = criarUsuarioPermissoes('admin');
+    $responsavelAtual = criarUsuarioPermissoes('servidor');
+    $responsavelNovo = criarUsuarioPermissoes('servidor');
+    $setor = Setor::create([
+        'setor_sigla' => 'TESTE',
+        'setor_nome' => 'Setor de teste',
+        'titulo' => 'Setor de teste',
+    ]);
+    $setor->responsaveis()->attach($responsavelAtual->id);
+
+    $this->actingAs($admin)
+        ->post(route('admin.setores.store'), [
+            'titulo' => 'Novo setor',
+            'setor_sigla' => 'NOVO',
+            'setor_nome' => 'Novo setor',
+            'responsaveis' => [$responsavelNovo->id],
+        ])
+        ->assertSessionHasErrors('responsaveis');
+
+    $this->put(route('admin.setores.update', $setor->id), [
+        'titulo' => 'Setor atualizado',
+        'setor_sigla' => 'TESTE',
+        'setor_nome' => 'Setor de teste',
+        'responsaveis' => [$responsavelNovo->id],
+    ])->assertSessionHasErrors('responsaveis');
+
+    expect($setor->fresh()->responsaveis->modelKeys())->toBe([$responsavelAtual->id]);
 });

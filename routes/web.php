@@ -122,8 +122,11 @@ Route::middleware(['auth', 'permission:criar_objeto_requerimento'])->group(funct
     Route::post('admin/assunto-requerimento/{id}/reordenar/{direcao}', [AdminSetorController::class, 'reordenarAssuntos'])->name('admin.reordenarAssunto');
 });
 
+Route::middleware(['auth', 'permission:gerenciar_usuarios,atribuir_servidores_setor'])
+    ->get('/admin/usuarios', [UsersController::class, 'index'])
+    ->name('admin.users.index');
+
 Route::middleware(['auth', 'permission:gerenciar_usuarios'])->group(function () {
-    Route::get('/admin/usuarios', [UsersController::class, 'index'])->name('admin.users.index');
     Route::get('/admin/usuarios/registrar', [UsersController::class, 'create'])->name('admin.users.register');
     Route::post('/admin/usuarios/registrar', [UsersController::class, 'store'])->name('admin.users.criar-usuario');
     Route::patch('/admin/usuarios/{usuario}/cargo', [UsersController::class, 'atribuirCargo'])->name('admin.users.atribuir-cargo');

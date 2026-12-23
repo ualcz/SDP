@@ -37,15 +37,20 @@
 @if ($errors->any())
     @include('components.users-error-validation')
 @endif
+@php
+    $podeGerenciarUsuarios = auth()->user()->temPermissao('gerenciar_usuarios');
+@endphp
 <section class="dash-section">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
         <div>
             <h2 style="font-size: 1.5rem; font-weight: 700; margin: 0; color: #111827;">Usuários</h2>
         </div>
         <div style="display: flex; gap: 10px; align-items: center;">
+            @if($podeGerenciarUsuarios)
             <button type="button" class="btn-acao" style="cursor:pointer;" onclick="openModalUser()">
                 ＋ Novo usuário
             </button>
+            @endif
         </div>
     </div>
         <div style="overflow-x: auto;">
@@ -125,6 +130,7 @@
                             </td>
                             <td style="text-align: right;">
                                 <div style="display: inline-flex; gap: 8px; align-items: center;">
+                                    @if($podeGerenciarUsuarios)
                                     @if((int) $user->id === (int) auth()->id())
                                         <button type="button" disabled title="Você não pode alterar o próprio cargo"
                                                 style="background: #e5e7eb; color: #9ca3af; border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: not-allowed;">
@@ -144,12 +150,14 @@
                                             Atribuir Cargo
                                         </button>
                                     @endif
+                                    @endif
                                     @if(auth()->user()->temPermissao('atribuir_servidores_setor'))
                                         <button type="button" data-modal-target="modal-setores-usuario-{{ $user->id }}"
                                                 style="display: inline-flex; align-items: center; gap: 5px; background: #0f766e; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.06);">
                                             Atribuir Setor
                                         </button>
                                     @endif
+                                    @if($podeGerenciarUsuarios)
                                     @if((int) $user->id === (int) auth()->id())
                                         <button type="button" disabled title="Você não pode desativar o seu próprio usuário"
                                                 style="background: #e5e7eb; color: #9ca3af; border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: not-allowed;">
@@ -178,6 +186,7 @@
                                             @endif
                                         </form>
                                     @endif
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -196,8 +205,11 @@
         document.getElementById('modalUser').classList.add('hidden');
     }
 </script>
+@if($podeGerenciarUsuarios)
 @include('admin.users.register')
+@endif
 
+@if($podeGerenciarUsuarios)
 @foreach($usuarios as $user)
     @if((int) $user->id !== (int) auth()->id() && !($user->cargo?->isDefaultAdmin() ?? false))
     <x-modal id="modal-cargo-usuario-{{ $user->id }}" title="Atribuir Cargo: {{ $user->nome }}">
@@ -230,35 +242,38 @@
         </x-slot:footer>
     </x-modal>
     @endif
-
-    @if(auth()->user()->temPermissao('atribuir_servidores_setor'))
-        <x-modal id="modal-setores-usuario-{{ $user->id }}" title="Atribuir Setores: {{ $user->nome }}">
-            <form action="{{ route('admin.users.atribuir-setores', $user->id) }}" method="POST" id="formSetoresUsuario{{ $user->id }}">
-                @csrf
-                @method('PATCH')
-                <div style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto;">
-                    @php
-                        $setoresDoUsuario = $user->setoresSobResponsabilidade->pluck('id')->toArray();
-                    @endphp
-                    @foreach($setores as $setor)
-                        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: #374151; background: #f9fafb; border: 1px solid #e5e7eb; padding: 8px 10px; border-radius: 6px; cursor: pointer;">
-                            <input type="checkbox" name="setores[]" value="{{ $setor->id }}" {{ in_array($setor->id, $setoresDoUsuario) ? 'checked' : '' }}>
-                            <span><strong>{{ $setor->setor_sigla }}</strong> — {{ $setor->nome }}</span>
-                        </label>
-                    @endforeach
-                </div>
-            </form>
-            <x-slot:footer>
-                <button type="button" data-modal-close
-                        style="padding: 8px 16px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #374151; font-weight: 600; font-size: 0.875rem; cursor: pointer;">
-                    Cancelar
-                </button>
-                <button type="submit" form="formSetoresUsuario{{ $user->id }}"
-                        style="padding: 8px 18px; border-radius: 8px; border: none; background: #0f766e; color: #fff; font-weight: 600; font-size: 0.875rem; cursor: pointer;">
-                    Salvar Setores
-                </button>
-            </x-slot:footer>
-        </x-modal>
-    @endif
 @endforeach
+@endif
+
+@if(auth()->user()->temPermissao('atribuir_servidores_setor'))
+@foreach($usuarios as $user)
+    <x-modal id="modal-setores-usuario-{{ $user->id }}" title="Atribuir Setores: {{ $user->nome }}">
+        <form action="{{ route('admin.users.atribuir-setores', $user->id) }}" method="POST" id="formSetoresUsuario{{ $user->id }}">
+            @csrf
+            @method('PATCH')
+            <div style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto;">
+                @php
+                    $setoresDoUsuario = $user->setoresSobResponsabilidade->pluck('id')->toArray();
+                @endphp
+                @foreach($setores as $setor)
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: #374151; background: #f9fafb; border: 1px solid #e5e7eb; padding: 8px 10px; border-radius: 6px; cursor: pointer;">
+                        <input type="checkbox" name="setores[]" value="{{ $setor->id }}" {{ in_array($setor->id, $setoresDoUsuario) ? 'checked' : '' }}>
+                        <span><strong>{{ $setor->setor_sigla }}</strong> — {{ $setor->nome }}</span>
+                    </label>
+                @endforeach
+            </div>
+        </form>
+        <x-slot:footer>
+            <button type="button" data-modal-close
+                    style="padding: 8px 16px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #374151; font-weight: 600; font-size: 0.875rem; cursor: pointer;">
+                Cancelar
+            </button>
+            <button type="submit" form="formSetoresUsuario{{ $user->id }}"
+                    style="padding: 8px 18px; border-radius: 8px; border: none; background: #0f766e; color: #fff; font-weight: 600; font-size: 0.875rem; cursor: pointer;">
+                Salvar Setores
+            </button>
+        </x-slot:footer>
+    </x-modal>
+@endforeach
+@endif
 @endsection
