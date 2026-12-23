@@ -6,6 +6,12 @@
         </h3>
     </div>
 
+    @php
+        $podeEditarDadosSetor = auth()->user()->isAdmin()
+            || auth()->user()->temPermissao('editar_setores');
+    @endphp
+
+    @if($podeEditarDadosSetor)
     <form action="{{ route('admin.setores.update', $modelo->id) }}" method="POST">
         @csrf
         @method('PUT')
@@ -35,7 +41,7 @@
                 <input type="email" id="email" name="email" value="{{ old('email', $modelo->email) }}" placeholder="protocolos.seabra@ifba.edu.br">
             </div>
 
-           @if(auth()->user()->role === 'admin')
+           @if($podeEditarDadosSetor && (auth()->user()->isAdmin() || auth()->user()->temPermissao('atribuir_servidores_setor')))
            {{-- Responsáveis pelo Setor --}}
             <div class="form-group col-span-12">
                 <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #334155;">
@@ -68,7 +74,7 @@
             </div>
             @endif
 
-            @if(auth()->user()->role === 'admin')
+            @if(auth()->user()->isAdmin())
                 {{-- Status Ativo --}}
                 <div class="form-group col-span-12" style="margin-top: 4px;">
                     <label class="card-toggle-ativo">
@@ -104,6 +110,31 @@
             </div>
         </div>
     </form>
+    @else
+        <div style="padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+            <p style="margin: 0 0 12px; color: #475569;">
+                Dados gerais em modo de leitura. Você ainda pode gerenciar os requerimentos deste setor abaixo.
+            </p>
+            <dl style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0;">
+                <div>
+                    <dt style="font-size: 0.8rem; color: #64748b;">Sigla</dt>
+                    <dd style="margin: 2px 0 0; color: #1e293b;">{{ $modelo->setor_sigla }}</dd>
+                </div>
+                <div>
+                    <dt style="font-size: 0.8rem; color: #64748b;">Nome do setor</dt>
+                    <dd style="margin: 2px 0 0; color: #1e293b;">{{ $modelo->setor_nome }}</dd>
+                </div>
+                <div>
+                    <dt style="font-size: 0.8rem; color: #64748b;">Título do formulário</dt>
+                    <dd style="margin: 2px 0 0; color: #1e293b;">{{ $modelo->titulo }}</dd>
+                </div>
+                <div>
+                    <dt style="font-size: 0.8rem; color: #64748b;">E-mail oficial</dt>
+                    <dd style="margin: 2px 0 0; color: #1e293b;">{{ $modelo->email ?: 'Não informado' }}</dd>
+                </div>
+            </dl>
+        </div>
+    @endif
 </div>
 
 <script>

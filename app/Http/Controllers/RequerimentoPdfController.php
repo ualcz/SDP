@@ -37,8 +37,8 @@ class RequerimentoPdfController extends Controller
         Usuario $nomeRequerente,
         string $numeroTurma,
         string $setor,
-        ?string $objeto = null,
         string $numeroProtocolo,
+        ?string $objeto = null,
         ?\Carbon\Carbon $dataSolicitacao = null,
     ): DomPDF {
         return Pdf::loadView('pdf.comprovante', [
@@ -91,6 +91,17 @@ class RequerimentoPdfController extends Controller
         $requerimento = Requerimento::with('usuario','setor')
             ->where('id', $id)
             ->firstOrFail();
+
+        $usuario = $request->user();
+        abort_unless(
+            $usuario->isAdmin()
+                || $usuario->isServidor()
+                || $usuario->ehResponsavelDoSetor($requerimento->setor_id)
+                || (int) $requerimento->usuario_id === (int) $usuario->id,
+            403,
+            'Você não possui permissão para gerar o comprovante deste requerimento.'
+        );
+
         $dados = [
             'nomeRequerente' => $requerimento->usuario->nome, 
             'numeroTurma'    => $requerimento->usuario->turma_codigo, 

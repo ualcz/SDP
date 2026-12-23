@@ -29,6 +29,8 @@ class Usuario extends Authenticatable
         'turma_codigo',
         'data_nascimento',
         'role',
+        'cargo_id',
+        'ativo',
     ];
 
     protected $hidden = [
@@ -38,6 +40,7 @@ class Usuario extends Authenticatable
 
     protected $casts = [
         'data_nascimento' => 'date',
+        'ativo' => 'boolean',
     ];
 
     /*
@@ -46,14 +49,36 @@ class Usuario extends Authenticatable
     |--------------------------------------------------------------------------
     */
 
+    public function cargo()
+    {
+        return $this->belongsTo(Cargo::class, 'cargo_id');
+    }
+
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return !$this->isAluno()
+            && (
+                strtolower(trim((string) $this->role)) === 'admin'
+                || (bool) $this->cargo?->is_admin
+            );
+    }
+
+    public function temPermissao(string $permissao): bool
+    {
+        if ($this->isAluno()) {
+            return false;
+        }
+
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return $this->cargo ? $this->cargo->temPermissao($permissao) : false;
     }
 
     public function isAluno(): bool
     {
-        return $this->role === 'aluno';
+        return strtolower(trim((string) $this->role)) === 'aluno';
     }
 
     public function isMenorDeIdade(): bool

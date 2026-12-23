@@ -18,8 +18,10 @@ class CheckResponsavel
             return redirect()->guest(route('login'));
         }
 
-        // Se estiver autenticado mas não for responsável por nenhum setor, nega o acesso
-        if (!auth()->user()->ehResponsavel()) {
+        $usuario = auth()->user();
+
+        // Administradores podem acessar qualquer setor, mesmo sem vínculo formal de responsabilidade.
+        if (!$usuario->isAdmin() && !$usuario->ehResponsavel()) {
             abort(403, 'Acesso não autorizado. Apenas responsáveis de setor podem acessar esta área.');
         }
 

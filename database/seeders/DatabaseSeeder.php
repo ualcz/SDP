@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Usuario;
+use App\Models\Cargo;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -16,6 +17,19 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $cargoAdmin = Cargo::firstOrCreate(
+            ['nome' => 'Admin'],
+            [
+                'descricao' => 'Administrador com acesso total ao sistema.',
+                'is_admin' => true,
+                'permissoes' => array_keys(Cargo::PERMISSOES_DISPONIVEIS),
+            ]
+        );
+
+        if (!$cargoAdmin->is_admin) {
+            $cargoAdmin->update(['is_admin' => true]);
+        }
+
         Usuario::updateOrCreate(
             ['email' => env('ADMIN_EMAIL', 'admin@sdp.local')],
             [

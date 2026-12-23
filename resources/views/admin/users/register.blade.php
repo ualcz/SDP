@@ -25,16 +25,6 @@
                     <label for="password" style="font-size:15px;">Senha:*</label>
                     <input type="password" id="password" name="password" placeholder="Digite a senha do usuário" required>
                 </div>
-
-                <div class="form-group col-span-12">
-                    <label for="role" style="font-size:15px;">Chave de acesso:*</label>
-                    <div class="col-md-6">
-                        <select id="role" name="role">
-                            <option value="admin">Administrador</option>
-                            <option value="servidor">Servidor</option>
-                        </select>
-                    </div>
-                </div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap:10px; align-items: center;">

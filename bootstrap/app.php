@@ -17,10 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->web(append: [
             \App\Http\Middleware\PreventAuthenticatedPageCaching::class,
+            \App\Http\Middleware\EnsureUserIsActive::class,
         ]);
 
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
+            'permission' => \App\Http\Middleware\CheckPermission::class,
             'responsavel' => \App\Http\Middleware\CheckResponsavel::class,
             'setor.config' => \App\Http\Middleware\AuthorizeSetorConfiguracao::class,
         ]);

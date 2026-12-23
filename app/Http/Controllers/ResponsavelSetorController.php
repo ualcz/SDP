@@ -13,9 +13,14 @@ use Illuminate\Validation\Rule;
 
 class ResponsavelSetorController extends Controller
 {
-    private function autorizarSetor(Setor $setor): void
+    private function autorizarAcessoSetor(Setor $setor): void
     {
-        if (!Auth::user()->ehResponsavelDoSetor($setor->id)) {
+        $usuario = Auth::user();
+
+        if (
+            !$usuario->isAdmin()
+            && !$usuario->ehResponsavelDoSetor($setor->id)
+        ) {
             abort(403, 'Você não possui permissão para acessar este setor.');
         }
     }
@@ -24,7 +29,7 @@ class ResponsavelSetorController extends Controller
     {
         $setor = Setor::findOrFail($id);
 
-        $this->autorizarSetor($setor);
+        $this->autorizarAcessoSetor($setor);
 
         $filters = $request->validate([
             'aluno'       => ['nullable', 'string', 'max:255'],
@@ -79,7 +84,7 @@ class ResponsavelSetorController extends Controller
     {
         $setor = Setor::findOrFail($id);
 
-        $this->autorizarSetor($setor);
+        $this->autorizarAcessoSetor($setor);
 
         $statusMap = [
             'todos'      => null,
@@ -133,7 +138,7 @@ class ResponsavelSetorController extends Controller
 
     public function show(Setor $setor, Requerimento $requerimento)
     {
-        $this->autorizarSetor($setor);
+        $this->autorizarAcessoSetor($setor);
 
         // Permite visualização se o setor for o detentor atual ou o setor de origem do encaminhamento
         if ((int) $requerimento->setor_id !== (int) $setor->id && (int) $requerimento->setor_retorno_id !== (int) $setor->id) {
@@ -154,7 +159,7 @@ class ResponsavelSetorController extends Controller
 
     public function atualizarStatus(Request $request, Setor $setor, Requerimento $requerimento)
     {
-        $this->autorizarSetor($setor);
+        $this->autorizarAcessoSetor($setor);
 
         if ((int) $requerimento->setor_id !== (int) $setor->id) {
             abort(404);
@@ -227,7 +232,7 @@ class ResponsavelSetorController extends Controller
 
     public function encaminhar(Request $request, Setor $setor, Requerimento $requerimento)
     {
-        $this->autorizarSetor($setor);
+        $this->autorizarAcessoSetor($setor);
 
         // Se já foi encaminhado, redireciona graciosamente em vez de lançar 404 kkkkkkkkkk
         if ((int) $requerimento->setor_id !== (int) $setor->id || $requerimento->setor_retorno_id) {
@@ -309,7 +314,7 @@ class ResponsavelSetorController extends Controller
 
     public function responderEncaminhamento(Request $request, Setor $setor, Requerimento $requerimento)
     {
-        $this->autorizarSetor($setor);
+        $this->autorizarAcessoSetor($setor);
 
         // Se já foi devolvido, redireciona graciosamente em vez de lançar 404
         if ((int) $requerimento->setor_id !== (int) $setor->id || !$requerimento->setor_retorno_id) {

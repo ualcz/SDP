@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminCargoController;
 use App\Http\Controllers\AdminDashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
@@ -92,39 +93,21 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 | PAINEL ADMINISTRATIVO
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/admin', function () {
-        return redirect()->route('admin.dashboard');
-    });
-    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
-        ->name('admin.dashboard');
+Route::middleware(['auth', 'permission:editar_setores'])->group(function () {
     Route::post('/admin/notifications/update', [AdminDashboardController::class, 'updateNotifications'])->name('admin.notifications.update');
-    // Gerenciamento de Setores e Assuntos de Requerimentos
     Route::get('/admin/setores/criar', [AdminSetorController::class, 'create'])->name('admin.setores.create');
     Route::post('/admin/setores', [AdminSetorController::class, 'store'])->name('admin.setores.store');
-    Route::get('/admin/modelos', [AdminSetorController::class, 'index'])->name('admin.modelos.index');
-
-    // Gerenciamento de usuários do sistema;
-    Route::get('/admin/usuarios', [UsersController::class, 'index'])->name('admin.users.index');
-    Route::get('/admin/usuarios/registrar', [UsersController::class, 'create'])->name('admin.users.register');
-    Route::post('/admin/usuarios/registrar', [UsersController::class, 'store'])->name('admin.users.criar-usuario');
-
-});
-
-Route::middleware(['auth', 'role:admin,professor,servidor'])->group(function () {
-    Route::get('/admin/consultar-requerimentos', [AdminConsultaController::class, 'index'])
-        ->name('admin.consultar-requerimentos');
-    Route::get('/admin/historico/{id}', [RequerimentoController::class, 'showHistorico'])
-        ->name('admin.historico');
-    Route::post('admin/assunto-requerimento/{id}/reordenar/{direcao}',[AdminSetorController::class,'reordenarAssuntos'])
-        ->name('admin.reordenarAssunto');
-});
-
-// Administradores e responsáveis podem editar apenas os dados do próprio setor.
-Route::middleware(['auth', 'setor.config'])->group(function () {
-    Route::get('/admin/setores', [AdminSetorController::class, 'index'])->name('admin.setores.index');
-    Route::get('/admin/setores/{id}/editar', [AdminSetorController::class, 'edit'])->name('admin.setores.edit');
     Route::put('/admin/setores/{id}', [AdminSetorController::class, 'update'])->name('admin.setores.update');
+    Route::put('/admin/modelos/{id}', [AdminSetorController::class, 'update'])->name('admin.modelos.update');
+});
+
+Route::middleware(['auth', 'permission:editar_setores,criar_objeto_requerimento'])->group(function () {
+    Route::get('/admin/modelos', [AdminSetorController::class, 'index'])->name('admin.modelos.index');
+    Route::get('/admin/setores/{id}/editar', [AdminSetorController::class, 'edit'])->name('admin.setores.edit');
+    Route::get('/admin/modelos/{id}/editar', [AdminSetorController::class, 'edit'])->name('admin.modelos.edit');
+});
+
+Route::middleware(['auth', 'permission:criar_objeto_requerimento'])->group(function () {
     Route::get('/admin/setores/{id}/assuntos/criar', [AdminSetorController::class, 'createAssunto'])->name('admin.setores.assuntos.create');
     Route::post('/admin/setores/{id}/assuntos', [AdminSetorController::class, 'storeAssunto'])->name('admin.setores.assuntos.store');
     Route::put('/admin/assuntos/{id}', [AdminSetorController::class, 'updateAssunto'])->name('admin.assuntos.update');
@@ -135,10 +118,46 @@ Route::middleware(['auth', 'setor.config'])->group(function () {
     Route::get('/admin/documentos/{id}/visualizar-modelo', [AdminSetorController::class, 'visualizarModeloPdf'])->name('admin.documentos.visualizar-modelo');
     Route::get('/admin/documentos/{id}/baixar-modelo', [AdminSetorController::class, 'baixarModeloDocx'])->name('admin.documentos.baixar-modelo');
     Route::delete('/admin/documentos/{id}/remover-modelo', [AdminSetorController::class, 'removerModeloDocx'])->name('admin.documentos.remover-modelo');
-    Route::get('/admin/setores/{id}/preview-aluno', [AdminSetorController::class, 'previewAluno'])->name('admin.setores.preview-aluno');
-    Route::get('/admin/modelos/{id}/editar', [AdminSetorController::class, 'edit'])->name('admin.modelos.edit');
-    Route::put('/admin/modelos/{id}', [AdminSetorController::class, 'update'])->name('admin.modelos.update');
     Route::post('/admin/modelos/{id}/assuntos', [AdminSetorController::class, 'storeAssunto'])->name('admin.modelos.assuntos.store');
+    Route::post('admin/assunto-requerimento/{id}/reordenar/{direcao}', [AdminSetorController::class, 'reordenarAssuntos'])->name('admin.reordenarAssunto');
+});
+
+Route::middleware(['auth', 'permission:gerenciar_usuarios'])->group(function () {
+    Route::get('/admin/usuarios', [UsersController::class, 'index'])->name('admin.users.index');
+    Route::get('/admin/usuarios/registrar', [UsersController::class, 'create'])->name('admin.users.register');
+    Route::post('/admin/usuarios/registrar', [UsersController::class, 'store'])->name('admin.users.criar-usuario');
+    Route::patch('/admin/usuarios/{usuario}/cargo', [UsersController::class, 'atribuirCargo'])->name('admin.users.atribuir-cargo');
+    Route::patch('/admin/usuarios/{usuario}/toggle-ativo', [UsersController::class, 'toggleAtivo'])->name('admin.users.toggle-ativo');
+});
+
+Route::middleware(['auth', 'permission:atribuir_servidores_setor'])->group(function () {
+    Route::patch('/admin/usuarios/{usuario}/setores', [UsersController::class, 'atribuirSetores'])->name('admin.users.atribuir-setores');
+});
+
+Route::middleware(['auth', 'permission:gerenciar_cargos'])->group(function () {
+    Route::get('/admin/cargos', [AdminCargoController::class, 'index'])->name('admin.cargos.index');
+    Route::post('/admin/cargos', [AdminCargoController::class, 'store'])->name('admin.cargos.store');
+    Route::put('/admin/cargos/{cargo}', [AdminCargoController::class, 'update'])->name('admin.cargos.update');
+    Route::delete('/admin/cargos/{cargo}', [AdminCargoController::class, 'destroy'])->name('admin.cargos.destroy');
+    Route::post('/admin/cargos/atribuir', [AdminCargoController::class, 'atribuirUsuario'])->name('admin.cargos.atribuir');
+});
+
+Route::middleware(['auth', 'role:admin,professor,servidor'])->group(function () {
+    Route::get('/admin', function () {
+        return redirect()->route('admin.dashboard');
+    });
+    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
+        ->name('admin.dashboard');
+    Route::get('/admin/setores', [AdminSetorController::class, 'index'])->name('admin.setores.index');
+    Route::get('/admin/setores/{id}/preview-aluno', [AdminSetorController::class, 'previewAluno'])->name('admin.setores.preview-aluno');
+
+    Route::get('/admin/configuracoes', function () {
+        return view('admin.configuracoes');
+    })->name('admin.configuracoes');
+    Route::get('/admin/consultar-requerimentos', [AdminConsultaController::class, 'index'])
+        ->name('admin.consultar-requerimentos');
+    Route::get('/admin/historico/{id}', [RequerimentoController::class, 'showHistorico'])
+        ->name('admin.historico');
 });
 
 Route::middleware(['auth', 'role:professor,servidor'])->group(function () {

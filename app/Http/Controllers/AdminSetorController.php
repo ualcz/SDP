@@ -13,11 +13,14 @@ use App\Services\ModeloDocumentoService;
 
 class AdminSetorController extends Controller
 {
-    private function autorizarSetor(int $setorId): void
+    private function autorizarSetor(int $setorId, string ...$permissoes): void
     {
         $usuario = request()->user();
 
-        if ($usuario?->role !== 'admin' && !$usuario?->ehResponsavelDoSetor($setorId)) {
+        $autorizado = $usuario?->isAdmin()
+            || collect($permissoes)->contains(fn ($permissao) => $usuario?->temPermissao($permissao));
+
+        if (!$autorizado) {
             abort(403, 'Você não possui permissão para editar este setor.');
         }
     }
@@ -25,12 +28,6 @@ class AdminSetorController extends Controller
     public function index()
     {
         $consulta = Setor::withCount(['assuntos', 'assuntosAtivos']);
-
-        if (request()->user()->role !== 'admin') {
-            $consulta->whereHas('responsaveis', function ($query) {
-                $query->where('usuarios.id', request()->user()->id);
-            });
-        }
 
         $setores = $consulta->get();
         $modelos = $setores; // compatibilidade com as views
@@ -78,6 +75,14 @@ class AdminSetorController extends Controller
             'responsaveis.*' => 'exists:usuarios,id',
         ]);
 
+        if (
+            $request->has('responsaveis')
+            && !$request->user()->isAdmin()
+            && !$request->user()->temPermissao('atribuir_servidores_setor')
+        ) {
+            abort(403, 'Você não pode atribuir responsáveis ao setor.');
+        }
+
         $setor = Setor::create([
             'titulo'      => $dados['titulo'],
             'setor_sigla' => $dados['setor_sigla'],
@@ -97,7 +102,7 @@ class AdminSetorController extends Controller
 
     public function edit($id)
     {
-        $this->autorizarSetor((int) $id);
+        $this->autorizarSetor((int) $id, 'editar_setores', 'criar_objeto_requerimento');
 
         // Carrega o setor junto com os assuntos, documentos e os responsáveis já vinculados
         $setor = Setor::with(['assuntos.documentos', 'responsaveis'])->findOrFail($id);
@@ -113,6 +118,7 @@ class AdminSetorController extends Controller
 
     public function reordenarAssuntos($id, $direcao){
         $itemAtual = AssuntoRequerimento::findOrFail($id);
+        $this->autorizarSetor((int) $itemAtual->setor_id, 'criar_objeto_requerimento');
 
         if ($direcao === 'up') {
             $itemVizinho = AssuntoRequerimento::where('ordem', '<', $itemAtual->ordem)
@@ -133,7 +139,7 @@ class AdminSetorController extends Controller
 
     public function update(Request $request, $id)
     {
-        $this->autorizarSetor((int) $id);
+        $this->autorizarSetor((int) $id, 'editar_setores');
 
         $setor = Setor::findOrFail($id);
 
@@ -154,14 +160,20 @@ class AdminSetorController extends Controller
             'email'       => $dados['email'] ?? null,
         ];
 
-        if ($request->user()->role === 'admin') {
+        $podeAtribuirResponsaveis = $request->user()->isAdmin()
+            || $request->user()->temPermissao('atribuir_servidores_setor');
+        if ($request->has('responsaveis') && !$podeAtribuirResponsaveis) {
+            abort(403, 'Você não pode atribuir responsáveis ao setor.');
+        }
+
+        if ($request->user()->isAdmin()) {
             $dadosAtualizados['ativo'] = $request->has('ativo');
         }
 
         $setor->update($dadosAtualizados);
 
         // Apenas administradores podem alterar os responsáveis do setor.
-        if ($request->user()->role === 'admin') {
+        if ($podeAtribuirResponsaveis) {
             $setor->responsaveis()->sync($request->input('responsaveis', []));
         }
 
@@ -171,7 +183,7 @@ class AdminSetorController extends Controller
 
     public function previewAluno($setorId)
     {
-        $this->autorizarSetor((int) $setorId);
+        $this->autorizarSetor((int) $setorId, 'editar_setores', 'criar_objeto_requerimento');
         $setor = Setor::findOrFail($setorId);
 
         $modelos = Setor::obterSetoresFormatados();
@@ -202,7 +214,7 @@ class AdminSetorController extends Controller
 
     public function createAssunto($setorId)
     {
-        $this->autorizarSetor((int) $setorId);
+        $this->autorizarSetor((int) $setorId, 'criar_objeto_requerimento');
 
         $setor = Setor::findOrFail($setorId);
         $modelo = $setor;
@@ -212,7 +224,7 @@ class AdminSetorController extends Controller
 
     public function storeAssunto(Request $request, $setorId)
     {
-        $this->autorizarSetor((int) $setorId);
+        $this->autorizarSetor((int) $setorId, 'criar_objeto_requerimento');
 
         $setor = Setor::findOrFail($setorId);
 
@@ -281,7 +293,7 @@ class AdminSetorController extends Controller
     public function updateAssunto(Request $request, $assuntoId)
     {
         $assunto = AssuntoRequerimento::with('documentos')->findOrFail($assuntoId);
-        $this->autorizarSetor((int) $assunto->setor_id);
+        $this->autorizarSetor((int) $assunto->setor_id, 'criar_objeto_requerimento');
 
         $dados = $request->validate([
             'descricao'                     => 'required|string|max:255',
@@ -355,7 +367,7 @@ class AdminSetorController extends Controller
     public function destroyAssunto($assuntoId)
     {
         $assunto = AssuntoRequerimento::with('documentos')->findOrFail($assuntoId);
-        $this->autorizarSetor((int) $assunto->setor_id);
+        $this->autorizarSetor((int) $assunto->setor_id, 'criar_objeto_requerimento');
 
         $setorId = $assunto->setor_id;
         foreach ($assunto->documentos as $documento) {
@@ -372,7 +384,7 @@ class AdminSetorController extends Controller
     public function storeDocumento(Request $request, $assuntoId)
     {
         $assunto = AssuntoRequerimento::findOrFail($assuntoId);
-        $this->autorizarSetor((int) $assunto->setor_id);
+        $this->autorizarSetor((int) $assunto->setor_id, 'criar_objeto_requerimento');
 
         $dados = $request->validate([
             'nome'          => 'required|string|max:255',
@@ -402,7 +414,7 @@ class AdminSetorController extends Controller
     public function updateDocumento(Request $request, $documentoId)
     {
         $documento = DocumentoAssunto::with('assunto')->findOrFail($documentoId);
-        $this->autorizarSetor((int) $documento->assunto->setor_id);
+        $this->autorizarSetor((int) $documento->assunto->setor_id, 'criar_objeto_requerimento');
 
         $dados = $request->validate([
             'nome'          => 'required|string|max:255',
@@ -433,7 +445,7 @@ class AdminSetorController extends Controller
     public function destroyDocumento($documentoId)
     {
         $documento = DocumentoAssunto::with('assunto')->findOrFail($documentoId);
-        $this->autorizarSetor((int) $documento->assunto->setor_id);
+        $this->autorizarSetor((int) $documento->assunto->setor_id, 'criar_objeto_requerimento');
 
         $setorId = $documento->assunto?->setor_id;
         if ($documento->arquivo_modelo) {
@@ -448,7 +460,7 @@ class AdminSetorController extends Controller
     public function visualizarModeloPdf($documentoId, ModeloDocumentoService $service)
     {
         $documento = DocumentoAssunto::with('assunto')->findOrFail($documentoId);
-        $this->autorizarSetor((int) $documento->assunto?->setor_id);
+        $this->autorizarSetor((int) $documento->assunto?->setor_id, 'criar_objeto_requerimento');
 
         if (!$documento->arquivo_modelo || !Storage::disk('local')->exists($documento->arquivo_modelo)) {
             abort(404, 'Modelo DOCX não encontrado no servidor.');
@@ -472,7 +484,7 @@ class AdminSetorController extends Controller
     public function baixarModeloDocx($documentoId)
     {
         $documento = DocumentoAssunto::with('assunto')->findOrFail($documentoId);
-        $this->autorizarSetor((int) $documento->assunto?->setor_id);
+        $this->autorizarSetor((int) $documento->assunto?->setor_id, 'criar_objeto_requerimento');
 
         if (!$documento->arquivo_modelo || !Storage::disk('local')->exists($documento->arquivo_modelo)) {
             abort(404, 'Modelo DOCX não encontrado no servidor.');
@@ -486,7 +498,7 @@ class AdminSetorController extends Controller
     public function removerModeloDocx($documentoId)
     {
         $documento = DocumentoAssunto::with('assunto')->findOrFail($documentoId);
-        $this->autorizarSetor((int) $documento->assunto?->setor_id);
+        $this->autorizarSetor((int) $documento->assunto?->setor_id, 'criar_objeto_requerimento');
 
         if ($documento->arquivo_modelo) {
             Storage::disk('local')->delete($documento->arquivo_modelo);

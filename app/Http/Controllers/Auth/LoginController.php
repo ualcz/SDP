@@ -45,6 +45,12 @@ class LoginController extends Controller
                 ]);
             }
 
+            if ($usuario->getAttribute('ativo') === false) {
+                return back()->withErrors([
+                    'login' => 'Este usuário está desativado.',
+                ]);
+            }
+
             Auth::login($usuario);
 
             if ($usuario->ehResponsavel()) {
@@ -89,6 +95,12 @@ if (!$jwt) {
 
         return back()->withErrors([
             'login' => 'Matrícula ou senha inválidos.',
+        ]);
+    }
+
+    if ($usuario->getAttribute('ativo') === false) {
+        return back()->withErrors([
+            'login' => 'Este usuário está desativado.',
         ]);
     }
 
@@ -169,6 +181,12 @@ if (!$jwt) {
                 'role' => $role,
             ]
         );
+
+        if ($usuario->getAttribute('ativo') === false) {
+            return back()->withErrors([
+                'login' => 'Este usuário está desativado.',
+            ]);
+        }
 
         /*
         |--------------------------------------------------------------------------

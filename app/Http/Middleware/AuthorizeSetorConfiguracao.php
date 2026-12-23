@@ -12,7 +12,12 @@ class AuthorizeSetorConfiguracao
     {
         $usuario = $request->user();
 
-        if (!$usuario || ($usuario->role !== 'admin' && !$usuario->ehResponsavel())) {
+        if (
+            !$usuario || (
+                !$usuario->isAdmin()
+                && !$usuario->temPermissao('editar_setores')
+            )
+        ) {
             abort(403, 'Acesso não autorizado.');
         }
 
