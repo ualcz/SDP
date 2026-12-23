@@ -45,4 +45,9 @@ class Cargo extends Model
 
         return in_array($permissao, $this->permissoes ?? [], true);
     }
+
+    public function isDefaultAdmin(): bool
+    {
+        return strtolower(trim($this->nome)) === 'admin';
+    }
 }

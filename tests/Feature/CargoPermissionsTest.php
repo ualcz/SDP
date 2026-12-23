@@ -180,6 +180,44 @@ it('prevents managers from deactivating active administrators', function () {
     expect($adminInativo->fresh()->ativo)->toBeTrue();
 });
 
+it('allows administrators to deactivate other administrators but not themselves', function () {
+    $admin = criarUsuarioPermissoes('admin');
+    $outroAdmin = criarUsuarioPermissoes('admin');
+
+    $this->actingAs($admin)
+        ->patch(route('admin.users.toggle-ativo', $outroAdmin))
+        ->assertRedirect(route('admin.users.index'));
+
+    expect($outroAdmin->fresh()->ativo)->toBeFalse();
+
+    $this->patch(route('admin.users.toggle-ativo', $admin))
+        ->assertRedirect(route('admin.users.index'))
+        ->assertSessionHas('error');
+
+    expect($admin->fresh()->ativo)->toBeTrue();
+});
+
+it('shows the deactivation button for another administrator to an admin viewer', function () {
+    $adminCargo = Cargo::create([
+        'nome' => 'Admin',
+        'is_admin' => true,
+        'permissoes' => [],
+    ]);
+    $admin = criarUsuarioPermissoes('admin', $adminCargo);
+    $outroAdmin = criarUsuarioPermissoes('admin', $adminCargo);
+    $this->actingAs($admin);
+
+    $html = view('admin.users.index', [
+        'usuarios' => Usuario::with(['cargo', 'setoresSobResponsabilidade'])->get(),
+        'cargos' => Cargo::withCount('usuarios')->get(),
+        'setores' => Setor::all(),
+        'errors' => new \Illuminate\Support\MessageBag(),
+    ])->render();
+
+    expect($html)->toContain(route('admin.users.toggle-ativo', $outroAdmin))
+        ->and($html)->not->toContain('title="Contas administradoras ativas são protegidas contra desativação"');
+});
+
 it('prevents other administrators from changing or deleting the default Admin cargo', function () {
     $adminCargoPadrao = Cargo::create([
         'nome' => 'Admin',
@@ -201,6 +239,49 @@ it('prevents other administrators from changing or deleting the default Admin ca
 
     expect($adminCargoPadrao->fresh()->nome)->toBe('Admin')
         ->and($adminCargoPadrao->fresh()->is_admin)->toBeTrue();
+});
+
+it('reassigns existing admin-role users to the default Admin cargo', function () {
+    $adminCargo = Cargo::create([
+        'nome' => 'Admin',
+        'is_admin' => false,
+        'permissoes' => [],
+    ]);
+    $responsavelCargo = Cargo::create([
+        'nome' => 'Responsável de setor',
+        'is_admin' => false,
+        'permissoes' => [],
+    ]);
+    $admin = criarUsuarioPermissoes('admin', $responsavelCargo);
+
+    $migration = require base_path('database/migrations/2026_12_23_000003_reassign_existing_admins_to_default_admin_cargo.php');
+    $migration->up();
+
+    expect($admin->fresh()->cargo_id)->toBe($adminCargo->id)
+        ->and($adminCargo->fresh()->is_admin)->toBeTrue();
+});
+
+it('does not allow assigning the default Admin cargo through either assignment endpoint', function () {
+    $adminCargo = Cargo::create([
+        'nome' => 'Admin',
+        'is_admin' => true,
+        'permissoes' => [],
+    ]);
+    $admin = criarUsuarioPermissoes('admin');
+    $outroUsuario = criarUsuarioPermissoes('servidor');
+
+    $this->actingAs($admin)
+        ->patch(route('admin.users.atribuir-cargo', $outroUsuario), [
+            'cargo_id' => $adminCargo->id,
+        ])
+        ->assertForbidden();
+
+    $this->post(route('admin.cargos.atribuir'), [
+        'usuario_id' => $outroUsuario->id,
+        'cargo_id' => $adminCargo->id,
+    ])->assertForbidden();
+
+    expect($outroUsuario->fresh()->cargo_id)->toBeNull();
 });
 
 it('renders sector general details read-only for cargos that only create request objects', function () {
@@ -295,6 +376,21 @@ it('rejects inactive users at login', function () {
     ])->assertRedirect()->assertSessionHasErrors('login');
 
     $this->assertGuest();
+});
+
+it('redirects administrators who are sector responsibles to the admin dashboard', function () {
+    $admin = criarUsuarioPermissoes('admin');
+    $setor = Setor::create([
+        'setor_sigla' => 'TESTE',
+        'setor_nome' => 'Setor de teste',
+        'titulo' => 'Setor de teste',
+    ]);
+    $admin->setoresSobResponsabilidade()->attach($setor->id);
+
+    $this->post('/login', [
+        'login' => $admin->email,
+        'password' => 'password',
+    ])->assertRedirect(route('admin.dashboard'));
 });
 
 it('does not let students generate another students request receipt', function () {

@@ -55,7 +55,7 @@ class AdminCargoController extends Controller
     public function update(Request $request, Cargo $cargo)
     {
         abort_if(
-            $this->isCargoAdminPadrao($cargo),
+            $cargo->isDefaultAdmin(),
             403,
             'O cargo padrão Admin não pode ser alterado.'
         );
@@ -98,7 +98,7 @@ class AdminCargoController extends Controller
     public function destroy(Request $request, Cargo $cargo)
     {
         abort_if(
-            $this->isCargoAdminPadrao($cargo),
+            $cargo->isDefaultAdmin(),
             403,
             'O cargo padrão Admin não pode ser excluído.'
         );
@@ -139,6 +139,12 @@ class AdminCargoController extends Controller
 
         $cargo = !empty($validated['cargo_id']) ? Cargo::findOrFail($validated['cargo_id']) : null;
         abort_if(
+            $cargo?->isDefaultAdmin(),
+            403,
+            'O cargo padrão Admin não pode ser atribuído a outros usuários.'
+        );
+
+        abort_if(
             ($cargo?->is_admin || $usuario->cargo?->is_admin) && !$request->user()->isAdmin(),
             403,
             'Somente administradores podem atribuir cargos de administrador.'
@@ -153,8 +159,4 @@ class AdminCargoController extends Controller
             ->with('success', "Cargo atribuído a {$usuario->nome} com sucesso!");
     }
 
-    private function isCargoAdminPadrao(Cargo $cargo): bool
-    {
-        return strtolower(trim($cargo->nome)) === 'admin';
-    }
 }

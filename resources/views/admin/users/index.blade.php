@@ -130,6 +130,11 @@
                                                 style="background: #e5e7eb; color: #9ca3af; border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: not-allowed;">
                                             Meu cargo
                                         </button>
+                                    @elseif($user->cargo?->isDefaultAdmin())
+                                        <button type="button" disabled title="O cargo padrão Admin não pode ser atribuído ou alterado por esta tela"
+                                                style="background: #e5e7eb; color: #9ca3af; border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: not-allowed;">
+                                            Admin protegido
+                                        </button>
                                     @else
                                         <button type="button" data-modal-target="modal-cargo-usuario-{{ $user->id }}"
                                                 style="display: inline-flex; align-items: center; gap: 5px; background: #2563eb; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.06);">
@@ -150,7 +155,7 @@
                                                 style="background: #e5e7eb; color: #9ca3af; border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: not-allowed;">
                                             Desativar
                                         </button>
-                                    @elseif($user->isAdmin() && ($user->ativo ?? true))
+                                    @elseif($user->isAdmin() && ($user->ativo ?? true) && !auth()->user()->isAdmin())
                                         <button type="button" disabled title="Contas administradoras ativas são protegidas contra desativação"
                                                 style="background: #e5e7eb; color: #9ca3af; border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: not-allowed;">
                                             Admin protegido
@@ -194,7 +199,7 @@
 @include('admin.users.register')
 
 @foreach($usuarios as $user)
-    @if((int) $user->id !== (int) auth()->id())
+    @if((int) $user->id !== (int) auth()->id() && !($user->cargo?->isDefaultAdmin() ?? false))
     <x-modal id="modal-cargo-usuario-{{ $user->id }}" title="Atribuir Cargo: {{ $user->nome }}">
         <form action="{{ route('admin.users.atribuir-cargo', $user->id) }}" method="POST" id="formCargoUsuario{{ $user->id }}">
             @csrf
@@ -204,7 +209,7 @@
                 <select name="cargo_id" style="width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 0.9rem;">
                     <option value="">Sem cargo</option>
                     @foreach($cargos as $cargo)
-                        @if(!$cargo->is_admin || auth()->user()->isAdmin())
+                        @if(!$cargo->isDefaultAdmin() && (!$cargo->is_admin || auth()->user()->isAdmin()))
                         <option value="{{ $cargo->id }}" {{ (int) $user->cargo_id === (int) $cargo->id ? 'selected' : '' }}>
                             {{ $cargo->nome }}
                         </option>

@@ -53,16 +53,16 @@ class LoginController extends Controller
 
             Auth::login($usuario);
 
+            if ($usuario->isAdmin()) {
+                return redirect()->intended(route('admin.dashboard'));
+            }
+
             if ($usuario->ehResponsavel()) {
                 $setor = $usuario->setoresSobResponsabilidade()->first();
                 $default = $setor
                     ? route('setor.responsavel.dashboard', $setor->id)
                     : route('admin.setores.index');
                 return redirect()->intended($default);
-            }
-
-            if ($usuario->isAdmin()) {
-                return redirect()->intended(route('admin.dashboard'));
             }
 
             if ($usuario->isProfessor() || $usuario->isServidor()) {
@@ -106,16 +106,16 @@ if (!$jwt) {
 
     Auth::login($usuario);
 
+    if ($usuario->isAdmin()) {
+        return redirect()->intended(route('admin.dashboard'));
+    }
+
     if ($usuario->ehResponsavel()) {
         $setor = $usuario->setoresSobResponsabilidade()->first();
         $default = $setor
             ? route('setor.responsavel.dashboard', $setor->id)
             : route('admin.setores.index');
         return redirect()->intended($default);
-    }
-
-    if ($usuario->isAdmin()) {
-        return redirect()->intended(route('admin.dashboard'));
     }
 
     if ($usuario->isProfessor() || $usuario->isServidor()) {
@@ -220,15 +220,15 @@ if (!$jwt) {
         | REDIRECIONAMENTO
         |--------------------------------------------------------------------------
         */
+        if ($usuario->isAdmin()) {
+            return redirect()->intended(route('admin.dashboard'));
+        }
+
         if ($usuario->ehResponsavel()) {
             $setor = $usuario->setoresSobResponsabilidade()->first();
             return $setor
                 ? redirect()->intended(route('setor.responsavel.dashboard', $setor->id))
                 : redirect()->intended(route('admin.setores.index'));
-        }
-
-        if ($usuario->isAdmin()) {
-            return redirect()->intended(route('admin.dashboard'));
         }
 
         if ($usuario->isServidor() || $usuario->isProfessor()) {

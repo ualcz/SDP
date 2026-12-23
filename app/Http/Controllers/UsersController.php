@@ -53,6 +53,12 @@ class UsersController extends Controller
 
         $cargo = !empty($validated['cargo_id']) ? Cargo::findOrFail($validated['cargo_id']) : null;
         abort_if(
+            $cargo?->isDefaultAdmin(),
+            403,
+            'O cargo padrão Admin não pode ser atribuído a outros usuários.'
+        );
+
+        abort_if(
             ($cargo?->is_admin || $usuario->cargo?->is_admin) && !$request->user()->isAdmin(),
             403,
             'Somente administradores podem atribuir cargos de administrador.'
@@ -77,7 +83,7 @@ class UsersController extends Controller
                 ->with('error', 'Você não pode desativar o seu próprio usuário.');
         }
 
-        if ($usuario->isAdmin() && $usuario->ativo) {
+        if ($usuario->isAdmin() && $usuario->ativo && !auth()->user()->isAdmin()) {
             abort(403, 'Contas administradoras ativas não podem ser desativadas.');
         }
 
