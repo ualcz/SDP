@@ -18,6 +18,91 @@ main.container:has(.admin-card) {
     margin-top: 20px;
     background: #ffffff;
 }
+.responsaveis-setor {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+}
+.responsaveis-setor__header,
+.responsaveis-setor__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.responsaveis-setor__header {
+    margin-bottom: 8px;
+}
+.responsaveis-setor__heading {
+    margin: 0;
+    color: #1e293b;
+    font-size: 0.95rem;
+    font-weight: 650;
+}
+.responsaveis-setor__count {
+    color: #64748b;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+.responsaveis-setor__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 0 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.responsaveis-setor__item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.875rem;
+}
+.responsaveis-setor__name {
+    color: #1e293b;
+    font-weight: 600;
+}
+.responsaveis-setor__email {
+    color: #64748b;
+    overflow-wrap: anywhere;
+}
+.responsaveis-setor__empty,
+.responsaveis-setor__note {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.82rem;
+}
+.responsaveis-setor__footer {
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+}
+.responsaveis-setor__link {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 6px;
+    color: #fff;
+    background: #2563eb;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+.responsaveis-setor__link:hover {
+    background: #1d4ed8;
+}
+@media (max-width: 600px) {
+    .responsaveis-setor__footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
 .tabela-assuntos {
     border-collapse: collapse;
     width: 100%;

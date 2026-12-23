@@ -106,22 +106,34 @@
     @php
         $responsaveisAtuais = $modelo->responsaveis;
     @endphp
-    <div style="margin-top: 16px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
-        <strong style="display: block; margin-bottom: 8px; color: #1e293b;">Responsáveis pelo setor</strong>
+    <section class="responsaveis-setor" aria-labelledby="responsaveis-setor-heading">
+        <div class="responsaveis-setor__header">
+            <h4 id="responsaveis-setor-heading" class="responsaveis-setor__heading">Responsáveis pelo setor</h4>
+            <span class="responsaveis-setor__count">
+                {{ $responsaveisAtuais->count() }} {{ $responsaveisAtuais->count() === 1 ? 'pessoa' : 'pessoas' }}
+            </span>
+        </div>
+
         @if($responsaveisAtuais->isNotEmpty())
-            <ul style="margin: 0; padding-left: 20px; color: #334155;">
+            <ul class="responsaveis-setor__list">
                 @foreach($responsaveisAtuais as $responsavel)
-                    <li>{{ $responsavel->nome }} ({{ $responsavel->matricula ?: $responsavel->email }})</li>
+                    <li class="responsaveis-setor__item">
+                        <strong class="responsaveis-setor__name">{{ $responsavel->nome }}</strong>
+                            @if($responsavel->email)
+                                <span class="responsaveis-setor__email">{{ $responsavel->email }}</span>
+                            @endif
+                    </li>
                 @endforeach
             </ul>
         @else
-            <p style="margin: 0; color: #64748b;">Nenhum servidor está vinculado a este setor.</p>
+            <p class="responsaveis-setor__empty">Nenhum responsável está vinculado a este setor.</p>
         @endif
-        <p style="margin: 10px 0 0; color: #64748b; font-size: 0.8rem;">
-            Atribuições são gerenciadas na tela Usuários.
+
+        <div class="responsaveis-setor__footer">
+            <p class="responsaveis-setor__note">Os vínculos são gerenciados na tela Usuários.</p>
             @if(auth()->user()->temPermissao('gerenciar_usuarios') || auth()->user()->temPermissao('atribuir_servidores_setor'))
-                <a href="{{ route('admin.users.index') }}" style="color: #2563eb;">Ir para Usuários</a>
+                <a href="{{ route('admin.users.index') }}" class="responsaveis-setor__link">Gerenciar usuários</a>
             @endif
-        </p>
-    </div>
+        </div>
+    </section>
 </div>
